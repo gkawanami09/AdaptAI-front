@@ -1,0 +1,14 @@
+.questoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.aviso {
+  margin: 14px 0 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text-muted);
+}

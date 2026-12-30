@@ -1,21 +1,19 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
-import { VideoPlayer } from '../../components/ui/VideoPlayer'
 import { CardDiv } from '../../components/cards/CardDiv'
 import { LessonSummaryCard, LessonParagraph } from '../../components/cards/LessonSummaryCard'
-import { LessonConceptsCard } from '../../components/cards/LessonConceptsCard'
+import { PaginaAula } from '../../components/lessons/PaginaAula'
 import { ModuleLessonsCard } from '../../components/cards/ModuleLessonsCard'
 import { NextLessonCard } from '../../components/cards/NextLessonCard'
-import { DicaCard } from '../../components/cards/DicaCard'
-import { ArrowLeftIcon, ClockIcon, CheckCircleIcon, BookIcon, BarChartIcon } from '../../components/ui/icons'
+import { ArrowLeftIcon, ClockIcon, CheckCircleIcon, BarChartIcon } from '../../components/ui/icons'
 import { Toast } from '../../components/ui/Toast'
 import type { ToastType } from '../../components/ui/Toast'
 import styles from './AulaVisualizacao.module.css'
 
-import { getAula, marcarAulaConcluida, atualizarProgressoAula, marcarConceito } from '../../services/aulaVisualizacao'
-import type { GetAulaVisualizacaoResponse } from '../../types/aulaVisualizacao'
+import { atualizarPaginaAula, getAula } from '../../services/aulaVisualizacao'
+import type { GetAulaVisualizacaoResponse, PaginaEstado } from '../../types/aulaVisualizacao'
 import { useAchievementNotifications } from '../../contexts/AchievementNotificationContext'
 
 export function AulaVisualizacao() {
@@ -28,6 +26,9 @@ export function AulaVisualizacao() {
   const [erro, setErro] = useState(false)
   const [concluindo, setConcluindo] = useState(false)
   const [toast, setToast] = useState<{ type: ToastType; message: string } | null>(null)
+
+  // Uma gravação por vez: assim a última escolha do aluno é a que fica.
+  const filaRef = useRef<Promise<unknown>>(Promise.resolve())
 
   const carregarAula = useCallback(async () => {
     if (!slug) return
@@ -49,39 +50,46 @@ export function AulaVisualizacao() {
     carregarAula()
   }, [carregarAula])
 
-  async function handleToggleConceito(conceitoId: string, concluido: boolean) {
-    if (!slug || !aula) return
+  function handleEstadoPagina(paginaId: string, estado: PaginaEstado, concluida?: boolean) {
+    if (!slug) return
 
-    setAula((prev) =>
-      prev
-        ? {
-            ...prev,
-            conceitos: prev.conceitos.map((item) => (item.id === conceitoId ? { ...item, concluido } : item)),
-          }
-        : prev,
+    setAula((atual) =>
+      atual && {
+        ...atual,
+        paginas: atual.paginas.map((pagina) => (pagina.id === paginaId ? { ...pagina, estado } : pagina)),
+      },
     )
 
-    try {
-      await marcarConceito(slug, conceitoId, concluido)
-    } catch (err) {
-      console.error(err)
-      setAula((prev) =>
-        prev
-          ? {
-              ...prev,
-              conceitos: prev.conceitos.map((item) => (item.id === conceitoId ? { ...item, concluido: !concluido } : item)),
-            }
-          : prev,
-      )
-    }
+    filaRef.current = filaRef.current.then(async () => {
+      try {
+        const resposta = await atualizarPaginaAula(slug, paginaId, concluida ? { estado, concluida: true } : { estado })
+        setAula((atual) =>
+          atual && {
+            ...atual,
+            progresso: resposta.progresso,
+            status: resposta.status,
+            paginas: atual.paginas.map((pagina) =>
+              pagina.id === paginaId ? { ...pagina, concluida: resposta.concluida } : pagina,
+            ),
+          },
+        )
+        if (concluida && resposta.status === 'concluida') checkForNewAchievements()
+      } catch (err) {
+        console.error(err)
+        setToast({ type: 'error', message: 'Não foi possível salvar seu progresso.' })
+      }
+    })
   }
 
   async function handleMarcarConcluido() {
-    if (!slug || concluindo) return
+    if (!slug || !aula || concluindo) return
     setConcluindo(true)
 
     try {
-      await marcarAulaConcluida(slug)
+      await filaRef.current
+      for (const pagina of aula.paginas.filter((item) => !item.concluida)) {
+        await atualizarPaginaAula(slug, pagina.id, { concluida: true })
+      }
       checkForNewAchievements()
       navigate('/dashboard', { replace: true, state: { toast: { type: 'success', message: 'Aula concluída com sucesso!' } } })
     } catch (err) {
@@ -89,16 +97,6 @@ export function AulaVisualizacao() {
       setToast({ type: 'error', message: 'Não foi possível concluir a aula. Tente novamente.' })
       setConcluindo(false)
     }
-  }
-
-  function handleFazerQuestoes() {
-    if (!slug) return
-    navigate(`/questoes?origem=aula&slug=${slug}`)
-  }
-
-  function handleProgressoVideo(progresso: number) {
-    if (!slug) return
-    atualizarProgressoAula(slug, progresso).catch((err) => console.error(err))
   }
 
   if (carregando) {
@@ -151,10 +149,6 @@ export function AulaVisualizacao() {
 
       <div className={styles.columns}>
         <div className={styles.mainColumn}>
-          {aula.video_url && (
-            <VideoPlayer src={aula.video_url} initialProgress={aula.progresso} onProgressChange={handleProgressoVideo} />
-          )}
-
           {aula.resumo.length > 0 && (
             <LessonSummaryCard title="Resumo da aula">
               {aula.resumo.map((paragrafo, index) => (
@@ -163,41 +157,39 @@ export function AulaVisualizacao() {
             </LessonSummaryCard>
           )}
 
-          <LessonConceptsCard
-            title="Conceitos desta aula"
-            items={aula.conceitos.map((item) => ({ id: item.id, label: item.label, checked: item.concluido }))}
-            onToggle={handleToggleConceito}
-          />
+          {aula.paginas.map((pagina) => (
+            <PaginaAula
+              key={pagina.id}
+              pagina={pagina}
+              estado={pagina.estado}
+              onEstado={(estado, concluida) => handleEstadoPagina(pagina.id, estado, concluida)}
+            />
+          ))}
 
-          <div className={styles.actions}>
-            <Button
-              icon={<CheckCircleIcon />}
-              iconPosition="left"
-              fullWidth={false}
-              onClick={handleMarcarConcluido}
-              disabled={concluindo}
-            >
-              {concluindo ? 'Concluindo...' : 'Marcar como concluído'}
-            </Button>
-            <Button
-              variant="outline"
-              icon={<BookIcon />}
-              iconPosition="left"
-              fullWidth={false}
-              onClick={handleFazerQuestoes}
-            >
-              Fazer questões
-            </Button>
-          </div>
+          {aula.paginas.length === 0 ? (
+            <CardDiv>
+              <p>Esta aula ainda não tem conteúdo.</p>
+            </CardDiv>
+          ) : (
+            <div className={styles.actions}>
+              <Button
+                icon={<CheckCircleIcon />}
+                iconPosition="left"
+                fullWidth={false}
+                onClick={handleMarcarConcluido}
+                disabled={concluindo || aula.status === 'concluida'}
+              >
+                {aula.status === 'concluida' ? 'Aula concluída' : concluindo ? 'Concluindo...' : 'Marcar como concluído'}
+              </Button>
+            </div>
+          )}
         </div>
 
         <div className={styles.sideColumn}>
-          {aula.modulo && (
-            <ModuleLessonsCard
-              title={`Módulo: ${aula.modulo.titulo}`}
-              lessons={aula.modulo.aulas.map((item) => ({ order: item.ordem, label: item.titulo, status: item.status }))}
-            />
-          )}
+          <ModuleLessonsCard
+            title={`Módulo: ${aula.modulo.titulo}`}
+            lessons={aula.modulo.aulas.map((item) => ({ order: item.ordem, label: item.titulo, status: item.status }))}
+          />
 
           {aula.proxima_aula && (
             <NextLessonCard
@@ -209,8 +201,6 @@ export function AulaVisualizacao() {
               difficulty={aula.proxima_aula.dificuldade}
             />
           )}
-
-          {aula.dica_ada && <DicaCard icon="🤖" title="Dica da Ada" message={aula.dica_ada} />}
         </div>
       </div>
     </main>

@@ -6,10 +6,12 @@ import styles from './VideoPlayer.module.css'
 
 type VideoPlayerProps = {
   src: string
-  poster?: string
-  initialProgress?: number
-  onProgressChange?: (progress: number) => void
+  initialSeconds?: number
+  onProgress?: (seconds: number) => void
+  onEnded?: (seconds: number) => void
 }
+
+const REPORT_EVERY_SECONDS = 10
 
 function formatTime(seconds: number) {
   if (!Number.isFinite(seconds)) return '00:00'
@@ -18,7 +20,7 @@ function formatTime(seconds: number) {
   return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
 }
 
-export function VideoPlayer({ src, poster, initialProgress = 0, onProgressChange }: VideoPlayerProps) {
+export function VideoPlayer({ src, initialSeconds = 0, onProgress, onEnded }: VideoPlayerProps) {
   const youtubeId = getYoutubeId(src)
   const videoRef = useRef<HTMLVideoElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
@@ -28,15 +30,15 @@ export function VideoPlayer({ src, poster, initialProgress = 0, onProgressChange
 
   useEffect(() => {
     const video = videoRef.current
-    if (!video || !initialProgress) return
+    if (!video || !initialSeconds) return
 
-    function seekToInitialProgress() {
-      if (video && video.duration) {
-        video.currentTime = (initialProgress / 100) * video.duration
+    function seekToInitialSeconds() {
+      if (video && initialSeconds < video.duration) {
+        video.currentTime = initialSeconds
       }
     }
-    video.addEventListener('loadedmetadata', seekToInitialProgress)
-    return () => video.removeEventListener('loadedmetadata', seekToInitialProgress)
+    video.addEventListener('loadedmetadata', seekToInitialSeconds)
+    return () => video.removeEventListener('loadedmetadata', seekToInitialSeconds)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src])
 
@@ -59,17 +61,16 @@ export function VideoPlayer({ src, poster, initialProgress = 0, onProgressChange
     video.currentTime = ratio * duration
   }
 
-  const percent = duration ? (currentTime / duration) * 100 : initialProgress
+  const percent = duration ? (currentTime / duration) * 100 : 0
 
-  const lastReportedRef = useRef(initialProgress)
-  useEffect(() => {
-    if (!onProgressChange || !duration) return
-    const rounded = Math.round(percent)
-    if (Math.abs(rounded - lastReportedRef.current) >= 5) {
-      lastReportedRef.current = rounded
-      onProgressChange(rounded)
+  const lastReportedRef = useRef(initialSeconds)
+  function handleTimeUpdate(seconds: number) {
+    setCurrentTime(seconds)
+    if (Math.abs(seconds - lastReportedRef.current) >= REPORT_EVERY_SECONDS) {
+      lastReportedRef.current = seconds
+      onProgress?.(Math.floor(seconds))
     }
-  }, [percent, duration, onProgressChange])
+  }
 
   if (youtubeId) {
     return (
@@ -91,11 +92,11 @@ export function VideoPlayer({ src, poster, initialProgress = 0, onProgressChange
         ref={videoRef}
         className={styles.video}
         src={src}
-        poster={poster}
         onClick={togglePlay}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+        onTimeUpdate={(event) => handleTimeUpdate(event.currentTarget.currentTime)}
+        onEnded={(event) => onEnded?.(Math.floor(event.currentTarget.duration))}
         onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
       />
 

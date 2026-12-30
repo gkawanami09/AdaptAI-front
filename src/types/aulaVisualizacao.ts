@@ -1,11 +1,5 @@
 export type AulaVisualizacaoStatus = 'concluida' | 'em-andamento' | 'nao-iniciada'
 
-export type AulaVisualizacaoConceito = {
-    id: string
-    label: string
-    concluido: boolean
-}
-
 export type AulaVisualizacaoModuloAula = {
     ordem: number
     titulo: string
@@ -24,6 +18,24 @@ export type AulaVisualizacaoProximaAula = {
     dificuldade: string
 } | null
 
+// O que o aluno já fez na página, no formato de cada tipo: vídeo {segundos}, conceitos {marcados}.
+export type PaginaEstado = Record<string, unknown>
+
+export type PaginaConteudo = {
+    id: string
+    tipo: string
+    titulo: string
+    conteudo: Record<string, unknown>
+    lista_slug: string | null
+}
+
+export type AulaVisualizacaoPagina = PaginaConteudo & {
+    duracao_min: number
+    ordem: number
+    estado: PaginaEstado
+    concluida: boolean
+}
+
 export type GetAulaVisualizacaoResponse = {
     slug: string
     titulo: string
@@ -33,32 +45,20 @@ export type GetAulaVisualizacaoResponse = {
     dificuldade: string
     progresso: number
     status: AulaVisualizacaoStatus
-    video_url: string | null
     resumo: string[]
-    conceitos: AulaVisualizacaoConceito[]
-    modulo: AulaVisualizacaoModulo | null
+    paginas: AulaVisualizacaoPagina[]
+    modulo: AulaVisualizacaoModulo
     proxima_aula: AulaVisualizacaoProximaAula
-    dica_ada: string | null
 }
 
-export type PatchAulaConcluirResponse = GetAulaVisualizacaoResponse
-
-export type PatchAulaProgressoParams = {
-    progresso: number
+export type PatchPaginaAulaParams = {
+    estado?: PaginaEstado
+    concluida?: true
 }
 
-export type PatchAulaProgressoResponse = {
-    slug: string
+export type PatchPaginaAulaResponse = {
+    pagina_id: string
+    concluida: boolean
     progresso: number
     status: AulaVisualizacaoStatus
-}
-
-export type PatchAulaConceitoParams = {
-    concluido: boolean
-}
-
-export type PatchAulaConceitoResponse = {
-    id: string
-    label: string
-    concluido: boolean
 }

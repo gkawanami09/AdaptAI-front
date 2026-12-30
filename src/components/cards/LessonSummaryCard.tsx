@@ -24,7 +24,3 @@ type LessonChildrenProps = {
 export function LessonParagraph({ children }: LessonChildrenProps) {
   return <p className={styles.paragraph}>{children}</p>
 }
-
-export function LessonHighlight({ children }: LessonChildrenProps) {
-  return <div className={styles.highlight}>{children}</div>
-}
