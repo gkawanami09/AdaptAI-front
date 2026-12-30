@@ -73,33 +73,6 @@
   height: 15px;
 }
 
-.iconButton {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.iconButton svg {
-  width: 16px;
-  height: 16px;
-}
-
-.iconButton:hover {
-  border-color: var(--primary-border);
-  color: var(--primary);
-}
-
 .avatar {
   display: inline-flex;
   align-items: center;

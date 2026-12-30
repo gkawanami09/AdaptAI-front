@@ -242,7 +242,6 @@ export function AdminRelatorios() {
                   percentual: materia.percentual,
                   color: MATERIA_COLORS[index % MATERIA_COLORS.length],
                 }))}
-                linkLabel="Ver todas as matérias"
               />
 
               <RankingBarList
@@ -253,7 +252,6 @@ export function AdminRelatorios() {
                   percentual: tipo.percentual,
                   color: MATERIA_COLORS[index % MATERIA_COLORS.length],
                 }))}
-                linkLabel="Ver todos os tipos de prova"
               />
 
               <ActivityFeed
@@ -266,7 +264,6 @@ export function AdminRelatorios() {
                   description: atividade.descricao,
                   quando: formatarQuando(atividade.criado_em),
                 }))}
-                linkLabel="Ver todas as atividades"
               />
             </div>
 

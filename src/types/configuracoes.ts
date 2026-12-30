@@ -30,28 +30,3 @@ export type PostEnviarLogoResponse = {
     mensagem: string
     configuracoes: ConfiguracoesGerais
 }
-
-export type ConfiguracoesAutenticacao = {
-    tempo_sessao_min: number
-    login_google_ativo: boolean
-    login_microsoft_ativo: boolean
-    autenticacao_dois_fatores_ativo: boolean
-    reset_senha_ativo: boolean
-    senha_tamanho_minimo: number
-    senha_exigir_numero: boolean
-    senha_exigir_maiuscula: boolean
-    senha_exigir_caractere_especial: boolean
-}
-
-export type GetConfiguracoesAutenticacaoResponse = {
-    sucesso: boolean
-    configuracoes: ConfiguracoesAutenticacao
-}
-
-export type PatchConfiguracoesAutenticacaoParams = Partial<ConfiguracoesAutenticacao>
-
-export type PatchConfiguracoesAutenticacaoResponse = {
-    sucesso: boolean
-    mensagem: string
-    configuracoes: ConfiguracoesAutenticacao
-}

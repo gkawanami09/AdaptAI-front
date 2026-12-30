@@ -247,8 +247,6 @@ export function AdminDashboard() {
                 descricao: alerta.descricao,
                 link: alerta.link,
               }))}
-              linkLabel="Ver todos os alertas"
-              onLinkClick={() => navigate('/admin/configuracoes')}
             />
           </>
         )}

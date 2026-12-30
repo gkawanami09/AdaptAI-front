@@ -5,8 +5,6 @@ import { Breadcrumb } from '../../components/ui/Breadcrumb'
 import { TitlePage } from '../../components/ui/TitlePage'
 import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
-import { UnderlineTabs } from '../../components/ui/UnderlineTabs'
-import { Pagination } from '../../components/ui/Pagination'
 import { Loading } from '../../components/ui/Loading'
 import { CardDiv } from '../../components/cards/CardDiv'
 import { AdminStatCard } from '../../components/cards/AdminStatCard'
@@ -17,8 +15,6 @@ import {
   FolderIcon,
   BookIcon,
   SearchIcon,
-  ChevronDownIcon,
-  MoreHorizontalIcon,
 } from '../../components/ui/icons'
 import styles from './AdminMateriaDetalhe.module.css'
 
@@ -31,19 +27,11 @@ import { getMateriaAreaLabel } from '../../constants/materias'
 import type { Materia } from '../../types/materias'
 import type { Topico } from '../../types/modulos'
 
-const TABS = [
-  { value: 'modulos', label: 'Módulos' },
-  { value: 'informacoes', label: 'Informações' },
-  { value: 'configuracoes', label: 'Configurações' },
-]
-
 const ICONE_TOPICO_PADRAO = '📘'
 
 export function AdminMateriaDetalhe() {
   const navigate = useNavigate()
-  const [tab, setTab] = useState('modulos')
   const [busca, setBusca] = useState('')
-  const [pagina, setPagina] = useState(1)
 
   const { id } = useParams<{ id: string }>()
 
@@ -190,109 +178,86 @@ export function AdminMateriaDetalhe() {
           />
         </div>
 
-        <UnderlineTabs options={TABS} value={tab} onChange={setTab} />
-
-        {tab === 'modulos' && (
-          <CardDiv>
-            <div className={styles.tableToolbar}>
-              <div className={styles.tableSearch}>
-                <SearchIcon className={styles.tableSearchIcon} />
-                <input
-                  type="search"
-                  placeholder="Buscar módulo..."
-                  aria-label="Buscar módulo"
-                  value={busca}
-                  onChange={(event) => setBusca(event.target.value)}
-                  className={styles.tableSearchInput}
-                />
-              </div>
-
-              <Button variant="outline" fullWidth={false} icon={<ChevronDownIcon />}>
-                Filtrar por status
-              </Button>
+        <CardDiv>
+          <div className={styles.tableToolbar}>
+            <div className={styles.tableSearch}>
+              <SearchIcon className={styles.tableSearchIcon} />
+              <input
+                type="search"
+                placeholder="Buscar módulo..."
+                aria-label="Buscar módulo"
+                value={busca}
+                onChange={(event) => setBusca(event.target.value)}
+                className={styles.tableSearchInput}
+              />
             </div>
+          </div>
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Módulo</th>
-                    <th>Ordem</th>
-                    <th>Status</th>
-                    <th>Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {topicosFiltrados.map((topico) => {
-                    const nomeExibicao = topico.nome
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Módulo</th>
+                  <th>Ordem</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {topicosFiltrados.map((topico) => {
+                  const nomeExibicao = topico.nome
 
-                    return (
-                      <tr
-                        key={topico.id}
-                        className={styles.moduloRow}
-                        onClick={() => handleEditarModulo(topico)}
-                      >
-                        <td>
-                          <div className={styles.moduloCell}>
-                            <span className={styles.moduloIcon}>{topico.icone ?? ICONE_TOPICO_PADRAO}</span>
-                            {nomeExibicao}
-                          </div>
-                        </td>
-                        <td>{topico.ordem}</td>
-                        <td>
-                          <span
-                            className={`${styles.statusDot} ${styles[`statusDot--${topico.ativo ? 'ativo' : 'rascunho'}`]}`}
-                          />
-                          {topico.ativo ? 'Ativo' : 'Rascunho'}
-                        </td>
-                        <td>
-                          <div className={styles.rowActions}>
-                            <button
-                              type="button"
-                              className={styles.rowActionButton}
-                              aria-label={`Editar ${nomeExibicao}`}
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                handleEditarModulo(topico)
-                              }}
-                            >
-                              <PencilIcon />
-                            </button>
-                            <button
-                              type="button"
-                              className={styles.rowActionButton}
-                              aria-label={`Mais ações para ${nomeExibicao}`}
-                              onClick={(event) => event.stopPropagation()}
-                            >
-                              <MoreHorizontalIcon />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
+                  return (
+                    <tr
+                      key={topico.id}
+                      className={styles.moduloRow}
+                      onClick={() => handleEditarModulo(topico)}
+                    >
+                      <td>
+                        <div className={styles.moduloCell}>
+                          <span className={styles.moduloIcon}>{topico.icone ?? ICONE_TOPICO_PADRAO}</span>
+                          {nomeExibicao}
+                        </div>
+                      </td>
+                      <td>{topico.ordem}</td>
+                      <td>
+                        <span
+                          className={`${styles.statusDot} ${styles[`statusDot--${topico.ativo ? 'ativo' : 'rascunho'}`]}`}
+                        />
+                        {topico.ativo ? 'Ativo' : 'Rascunho'}
+                      </td>
+                      <td>
+                        <div className={styles.rowActions}>
+                          <button
+                            type="button"
+                            className={styles.rowActionButton}
+                            aria-label={`Editar ${nomeExibicao}`}
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              handleEditarModulo(topico)
+                            }}
+                          >
+                            <PencilIcon />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
 
-            {!carregando && topicosFiltrados.length === 0 && (
-              <p className={styles.emptyTab}>Nenhum módulo cadastrado para essa matéria ainda.</p>
-            )}
+          {!carregando && topicosFiltrados.length === 0 && (
+            <p className={styles.emptyTab}>Nenhum módulo cadastrado para essa matéria ainda.</p>
+          )}
 
-            <div className={styles.tableFooter}>
-              <span className={styles.tableFooterText}>
-                Mostrando {topicosFiltrados.length} de {topicos.length} módulos
-              </span>
-              <Pagination page={pagina} totalPages={1} onChange={setPagina} />
-            </div>
-          </CardDiv>
-        )}
-
-        {tab !== 'modulos' && (
-          <CardDiv>
-            <p className={styles.emptyTab}>Essa aba ainda está em construção. Em breve, novidade por aqui!</p>
-          </CardDiv>
-        )}
+          <div className={styles.tableFooter}>
+            <span className={styles.tableFooterText}>
+              Mostrando {topicosFiltrados.length} de {topicos.length} módulos
+            </span>
+          </div>
+        </CardDiv>
       </div>
     </AdminPageLayout>
   )

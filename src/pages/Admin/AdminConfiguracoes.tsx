@@ -11,7 +11,6 @@ import { Pagination } from '../../components/ui/Pagination'
 import { Button } from '../../components/ui/Button'
 import { CardDiv } from '../../components/cards/CardDiv'
 import { SettingsSection } from '../../components/cards/SettingsSection'
-import { SettingsToggleRow } from '../../components/cards/SettingsToggleRow'
 import { PermissionTable } from '../../components/cards/PermissionTable'
 import { SaveBar } from '../../components/layout/SaveBar'
 import { Toast } from '../../components/ui/Toast'
@@ -24,14 +23,12 @@ import styles from './AdminConfiguracoes.module.css'
 
 import {
   enviarLogo,
-  getConfiguracoesAutenticacao,
   getConfiguracoesGerais,
-  patchConfiguracoesAutenticacao,
   patchConfiguracoesGerais,
 } from '../../services/configuracoes'
 import { getUsuarios, patchUsuario } from '../../services/usuarios'
 import { CARGO_LABEL, CARGOS } from '../../constants/usuarios'
-import type { ConfiguracoesAutenticacao, ConfiguracoesGerais } from '../../types/configuracoes'
+import type { ConfiguracoesGerais } from '../../types/configuracoes'
 import type { PatchUsuarioParams, UsuarioCargo, UsuarioResumo, UsuarioStatus } from '../../types/usuarios'
 
 const ITENS_POR_PAGINA = 8
@@ -40,7 +37,6 @@ const TABS = [
   { value: 'geral', label: 'Geral' },
   { value: 'usuarios', label: 'Usuários' },
   { value: 'permissoes', label: 'Permissões' },
-  { value: 'autenticacao', label: 'Autenticação' },
 ]
 
 const CARGO_FILTERS: { value: UsuarioCargo | 'todos'; label: string }[] = [
@@ -73,7 +69,6 @@ export function AdminConfiguracoes() {
         {tab === 'geral' && <TabGeral />}
         {tab === 'usuarios' && <TabUsuariosLink />}
         {tab === 'permissoes' && <TabPermissoes />}
-        {tab === 'autenticacao' && <TabAutenticacao />}
       </div>
     </AdminPageLayout>
   )
@@ -225,9 +220,6 @@ function TabGeral() {
                   onClick={() => logoInputRef.current?.click()}
                 >
                   {enviandoLogo ? 'Enviando...' : 'Alterar Logo'}
-                </Button>
-                <Button type="button" variant="outline" fullWidth={false} size="sm" disabled title="Remoção de logo ainda não suportada pela API">
-                  Remover
                 </Button>
               </div>
             </div>
@@ -427,129 +419,6 @@ function TabPermissoes() {
           <p className={styles.emptyState}>Nenhum usuário encontrado para os filtros selecionados.</p>
         </CardDiv>
       )}
-    </div>
-  )
-}
-
-function TabAutenticacao() {
-  const [config, setConfig] = useState<ConfiguracoesAutenticacao | null>(null)
-  const [carregando, setCarregando] = useState(true)
-  const [salvando, setSalvando] = useState(false)
-  const [erro, setErro] = useState(false)
-
-  async function carregar() {
-    setCarregando(true)
-    setErro(false)
-    try {
-      const resposta = await getConfiguracoesAutenticacao()
-      setConfig(resposta.configuracoes)
-    } catch (err) {
-      console.error(err)
-      setErro(true)
-    } finally {
-      setCarregando(false)
-    }
-  }
-
-  useEffect(() => {
-    carregar()
-  }, [])
-
-  async function handleSalvar() {
-    if (!config) return
-    setSalvando(true)
-    try {
-      const resposta = await patchConfiguracoesAutenticacao(config)
-      setConfig(resposta.configuracoes)
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setSalvando(false)
-    }
-  }
-
-  if (carregando) {
-    return (
-      <CardDiv>
-        <p className={styles.emptyState}>Carregando configurações...</p>
-      </CardDiv>
-    )
-  }
-
-  if (erro || !config) {
-    return (
-      <CardDiv>
-        <p className={styles.emptyState}>Não foi possível carregar as configurações.</p>
-        <div className={styles.retryRow}>
-          <Button fullWidth={false} onClick={carregar}>
-            Tentar novamente
-          </Button>
-        </div>
-      </CardDiv>
-    )
-  }
-
-  return (
-    <div className={styles.tabContent}>
-      <div className={styles.sectionsRow}>
-        <SettingsSection title="Acesso e Autenticação" description="Configurações de segurança da plataforma.">
-          <TextField
-            id="tempo-sessao"
-            label="Expiração da sessão (minutos)"
-            type="number"
-            value={config.tempo_sessao_min}
-            onChange={(event) => setConfig({ ...config, tempo_sessao_min: Number(event.target.value) })}
-          />
-
-          <SettingsToggleRow
-            label="Login por Google"
-            checked={config.login_google_ativo}
-            onChange={(checked) => setConfig({ ...config, login_google_ativo: checked })}
-          />
-          <SettingsToggleRow
-            label="Login por Microsoft"
-            checked={config.login_microsoft_ativo}
-            onChange={(checked) => setConfig({ ...config, login_microsoft_ativo: checked })}
-          />
-          <SettingsToggleRow
-            label="Autenticação em dois fatores"
-            checked={config.autenticacao_dois_fatores_ativo}
-            onChange={(checked) => setConfig({ ...config, autenticacao_dois_fatores_ativo: checked })}
-          />
-          <SettingsToggleRow
-            label="Reset de senha habilitado"
-            checked={config.reset_senha_ativo}
-            onChange={(checked) => setConfig({ ...config, reset_senha_ativo: checked })}
-          />
-        </SettingsSection>
-
-        <SettingsSection title="Políticas de Senha" description="Defina os requisitos de senha dos usuários.">
-          <TextField
-            id="senha-tamanho-minimo"
-            label="Tamanho mínimo"
-            type="number"
-            value={config.senha_tamanho_minimo}
-            onChange={(event) => setConfig({ ...config, senha_tamanho_minimo: Number(event.target.value) })}
-          />
-          <SettingsToggleRow
-            label="Exigir número"
-            checked={config.senha_exigir_numero}
-            onChange={(checked) => setConfig({ ...config, senha_exigir_numero: checked })}
-          />
-          <SettingsToggleRow
-            label="Exigir letra maiúscula"
-            checked={config.senha_exigir_maiuscula}
-            onChange={(checked) => setConfig({ ...config, senha_exigir_maiuscula: checked })}
-          />
-          <SettingsToggleRow
-            label="Exigir caractere especial"
-            checked={config.senha_exigir_caractere_especial}
-            onChange={(checked) => setConfig({ ...config, senha_exigir_caractere_especial: checked })}
-          />
-        </SettingsSection>
-      </div>
-
-      <SaveBar salvando={salvando} onSave={handleSalvar} />
     </div>
   )
 }

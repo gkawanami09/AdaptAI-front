@@ -6,8 +6,6 @@ import { Breadcrumb } from '../../components/ui/Breadcrumb'
 import { TitlePage } from '../../components/ui/TitlePage'
 import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
-import { UnderlineTabs } from '../../components/ui/UnderlineTabs'
-import { Pagination } from '../../components/ui/Pagination'
 import { Loading } from '../../components/ui/Loading'
 import { CardDiv } from '../../components/cards/CardDiv'
 import { CardIcon } from '../../components/cards/CardIcon'
@@ -21,7 +19,6 @@ import {
   BookIcon,
   TargetIcon,
   SearchIcon,
-  ChevronDownIcon,
   XIcon,
   GripVerticalIcon,
 } from '../../components/ui/icons'
@@ -32,12 +29,6 @@ import { getTopicosPorMateria } from '../../services/modulos'
 import { deleteAula, getAulasPorMateria, patchAula } from '../../services/aulas'
 import type { Topico } from '../../types/modulos'
 import type { Aula } from '../../types/aulas'
-
-const TABS = [
-  { value: 'aulas', label: 'Aulas' },
-  { value: 'detalhes', label: 'Detalhes' },
-  { value: 'configuracoes', label: 'Configurações' },
-]
 
 const DIFICULDADE_CONFIG = {
   facil: { label: 'Fácil', color: 'teal' as const },
@@ -56,9 +47,7 @@ export function AdminModuloDetalhe() {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
 
-  const [tab, setTab] = useState('aulas')
   const [busca, setBusca] = useState('')
-  const [pagina, setPagina] = useState(1)
   const [aulas, setAulas] = useState<Aula[]>([])
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [overIndex, setOverIndex] = useState<number | null>(null)
@@ -274,140 +263,125 @@ export function AdminModuloDetalhe() {
           <AdminStatCard icon={<BookIcon />} iconColor="gold" label="Total de aulas" value={aulas.length} sublabel="Aulas cadastradas" />
         </div>
 
-        <UnderlineTabs options={TABS} value={tab} onChange={setTab} />
-
-        {tab === 'aulas' && (
-          <CardDiv>
-            <div className={styles.tableToolbar}>
-              <div className={styles.tableSearch}>
-                <SearchIcon className={styles.tableSearchIcon} />
-                <input
-                  type="search"
-                  placeholder="Buscar aula..."
-                  aria-label="Buscar aula"
-                  value={busca}
-                  onChange={(event) => setBusca(event.target.value)}
-                  className={styles.tableSearchInput}
-                />
-              </div>
-
-              <Button variant="outline" fullWidth={false} icon={<ChevronDownIcon />}>
-                Filtrar por status
-              </Button>
+        <CardDiv>
+          <div className={styles.tableToolbar}>
+            <div className={styles.tableSearch}>
+              <SearchIcon className={styles.tableSearchIcon} />
+              <input
+                type="search"
+                placeholder="Buscar aula..."
+                aria-label="Buscar aula"
+                value={busca}
+                onChange={(event) => setBusca(event.target.value)}
+                className={styles.tableSearchInput}
+              />
             </div>
+          </div>
 
-            {erroOrdem && <p className={styles.emptyTab}>{erroOrdem}</p>}
+          {erroOrdem && <p className={styles.emptyTab}>{erroOrdem}</p>}
 
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>Aula</th>
-                    <th>Dificuldade</th>
-                    <th>Status</th>
-                    <th>Ordem</th>
-                    <th>Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {aulasFiltradas.map((aula) => {
-                    const dificuldadeConfig = DIFICULDADE_CONFIG[aula.dificuldade]
-                    const index = aulas.indexOf(aula)
-                    const rowClasses = [
-                      dragIndex === index && styles['row--dragging'],
-                      overIndex === index && dragIndex !== index && styles['row--over'],
-                    ]
-                      .filter(Boolean)
-                      .join(' ')
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>Aula</th>
+                  <th>Dificuldade</th>
+                  <th>Status</th>
+                  <th>Ordem</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {aulasFiltradas.map((aula) => {
+                  const dificuldadeConfig = DIFICULDADE_CONFIG[aula.dificuldade]
+                  const index = aulas.indexOf(aula)
+                  const rowClasses = [
+                    dragIndex === index && styles['row--dragging'],
+                    overIndex === index && dragIndex !== index && styles['row--over'],
+                  ]
+                    .filter(Boolean)
+                    .join(' ')
 
-                    return (
-                      <tr
-                        key={aula.id}
-                        ref={(el) => {
-                          rowRefs.current[index] = el
-                        }}
-                        className={rowClasses || undefined}
-                      >
-                        <td>
+                  return (
+                    <tr
+                      key={aula.id}
+                      ref={(el) => {
+                        rowRefs.current[index] = el
+                      }}
+                      className={rowClasses || undefined}
+                    >
+                      <td>
+                        <button
+                          type="button"
+                          className={styles.dragHandle}
+                          aria-label={`Reordenar ${aula.titulo}`}
+                          onPointerDown={(event) => handlePointerDown(event, index)}
+                          onPointerMove={handlePointerMove}
+                          onPointerUp={handlePointerUp}
+                        >
+                          <GripVerticalIcon />
+                        </button>
+                      </td>
+                      <td>
+                        <div className={styles.aulaCell}>
+                          <CardIcon color="purple">
+                            <BookIcon />
+                          </CardIcon>
+                          <div className={styles.aulaInfo}>
+                            <span className={styles.aulaNome}>
+                              {aula.titulo}
+                              {aula.mais_cobrado && (
+                                <Badge color="gold">Mais cobrado</Badge>
+                              )}
+                            </span>
+                            <span className={styles.aulaDescricao}>{aula.resumo}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <Badge color={dificuldadeConfig.color}>{dificuldadeConfig.label}</Badge>
+                      </td>
+                      <td>
+                        <span className={`${styles.statusDot} ${styles[`statusDot--${aula.ativo ? 'ativo' : 'inativo'}`]}`} />
+                        {aula.ativo ? 'Ativo' : 'Inativo'}
+                      </td>
+                      <td>{aula.ordem}º</td>
+                      <td>
+                        <div className={styles.rowActions}>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            fullWidth={false}
+                            icon={<PencilIcon />}
+                            iconPosition="left"
+                            onClick={() => handleEditarAula(aula.id)}
+                          >
+                            Editar
+                          </Button>
                           <button
                             type="button"
-                            className={styles.dragHandle}
-                            aria-label={`Reordenar ${aula.titulo}`}
-                            onPointerDown={(event) => handlePointerDown(event, index)}
-                            onPointerMove={handlePointerMove}
-                            onPointerUp={handlePointerUp}
+                            className={styles.rowActionButton}
+                            aria-label={`Excluir ${aula.titulo}`}
+                            onClick={() => setAulaParaExcluir(aula)}
                           >
-                            <GripVerticalIcon />
+                            <XIcon />
                           </button>
-                        </td>
-                        <td>
-                          <div className={styles.aulaCell}>
-                            <CardIcon color="purple">
-                              <BookIcon />
-                            </CardIcon>
-                            <div className={styles.aulaInfo}>
-                              <span className={styles.aulaNome}>
-                                {aula.titulo}
-                                {aula.mais_cobrado && (
-                                  <Badge color="gold">Mais cobrado</Badge>
-                                )}
-                              </span>
-                              <span className={styles.aulaDescricao}>{aula.resumo}</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td>
-                          <Badge color={dificuldadeConfig.color}>{dificuldadeConfig.label}</Badge>
-                        </td>
-                        <td>
-                          <span className={`${styles.statusDot} ${styles[`statusDot--${aula.ativo ? 'ativo' : 'inativo'}`]}`} />
-                          {aula.ativo ? 'Ativo' : 'Inativo'}
-                        </td>
-                        <td>{aula.ordem}º</td>
-                        <td>
-                          <div className={styles.rowActions}>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              fullWidth={false}
-                              icon={<PencilIcon />}
-                              iconPosition="left"
-                              onClick={() => handleEditarAula(aula.id)}
-                            >
-                              Editar
-                            </Button>
-                            <button
-                              type="button"
-                              className={styles.rowActionButton}
-                              aria-label={`Excluir ${aula.titulo}`}
-                              onClick={() => setAulaParaExcluir(aula)}
-                            >
-                              <XIcon />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
 
-            <div className={styles.tableFooter}>
-              <span className={styles.tableFooterText}>
-                Mostrando 1 a {aulasFiltradas.length} de {aulas.length} aulas
-              </span>
-              <Pagination page={pagina} totalPages={1} onChange={setPagina} />
-            </div>
-          </CardDiv>
-        )}
-
-        {tab !== 'aulas' && (
-          <CardDiv>
-            <p className={styles.emptyTab}>Essa aba ainda está em construção. Em breve, novidade por aqui!</p>
-          </CardDiv>
-        )}
+          <div className={styles.tableFooter}>
+            <span className={styles.tableFooterText}>
+              Mostrando 1 a {aulasFiltradas.length} de {aulas.length} aulas
+            </span>
+          </div>
+        </CardDiv>
       </div>
 
       {aulaParaExcluir && (

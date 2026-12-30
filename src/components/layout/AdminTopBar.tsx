@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BellIcon, BoltIcon, SearchIcon } from '../ui/icons'
+import { BoltIcon, SearchIcon } from '../ui/icons'
 import type { UserProfile } from '../../types/auth'
 import styles from './AdminTopBar.module.css'
 
@@ -22,8 +22,6 @@ export function AdminTopBar({ perfil }: AdminTopBarProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!busca.trim()) return
-    // Busca unificada (conteúdos/relatórios) ainda não existe no backend — por ora,
-    // encaminha para a lista de usuários, que já tem busca própria funcional.
     navigate('/admin/usuarios', { state: { busca: busca.trim() } })
   }
 
@@ -34,8 +32,8 @@ export function AdminTopBar({ perfil }: AdminTopBarProps) {
         <input
           type="search"
           className={styles.searchInput}
-          placeholder="Buscar usuários, conteúdos, relatórios..."
-          aria-label="Buscar"
+          placeholder="Buscar usuários..."
+          aria-label="Buscar usuários"
           value={busca}
           onChange={(event) => setBusca(event.target.value)}
         />
@@ -48,10 +46,6 @@ export function AdminTopBar({ perfil }: AdminTopBarProps) {
             {perfil.xp.toLocaleString('pt-BR')}
           </span>
         )}
-
-        <button type="button" className={styles.iconButton} aria-label="Notificações">
-          <BellIcon />
-        </button>
 
         <span className={styles.avatar}>{getInitials(perfil?.nome ?? 'Usuário')}</span>
       </div>

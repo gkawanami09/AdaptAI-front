@@ -1,11 +1,8 @@
 import { requestAuthJson } from "./api"
 
 import type {
-    GetConfiguracoesAutenticacaoResponse,
     GetConfiguracoesGeraisResponse,
     LogoTipo,
-    PatchConfiguracoesAutenticacaoParams,
-    PatchConfiguracoesAutenticacaoResponse,
     PatchConfiguracoesGeraisParams,
     PatchConfiguracoesGeraisResponse,
     PostEnviarLogoResponse,
@@ -38,21 +35,5 @@ export function enviarLogo(arquivo: File, tipo: LogoTipo) {
     return requestAuthJson<PostEnviarLogoResponse>(`${API_CONFIGURACOES_PREFIX}/gerais/logo`, {
         method: "POST",
         body: formData
-    })
-}
-
-// autenticacao
-export function getConfiguracoesAutenticacao(): Promise<GetConfiguracoesAutenticacaoResponse> {
-    return requestAuthJson<GetConfiguracoesAutenticacaoResponse>(`${API_CONFIGURACOES_PREFIX}/autenticacao`, {
-        method: "GET",
-        headers: { "Content-Type": "application/json" }
-    })
-}
-
-export function patchConfiguracoesAutenticacao(params: PatchConfiguracoesAutenticacaoParams) {
-    return requestAuthJson<PatchConfiguracoesAutenticacaoResponse>(`${API_CONFIGURACOES_PREFIX}/autenticacao`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(params)
     })
 }
