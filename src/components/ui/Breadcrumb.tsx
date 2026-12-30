@@ -17,7 +17,7 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
         const isLast = index === items.length - 1
 
         return (
-          <span key={item.label} className={styles.item}>
+          <span key={index} className={styles.item}>
             {item.to && !isLast ? (
               <Link className={styles.link} to={item.to}>
                 {item.label}

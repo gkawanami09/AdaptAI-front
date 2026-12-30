@@ -83,7 +83,7 @@ export function AreaLineChart({ title, data, maxValue, valueSuffix = 'h' }: Area
 
             {points.map((point, index) => (
               <button
-                key={data[index].label}
+                key={index}
                 type="button"
                 className={styles.hitArea}
                 style={{ left: `${point.x}%`, width: `${100 / data.length}%` }}
@@ -108,8 +108,8 @@ export function AreaLineChart({ title, data, maxValue, valueSuffix = 'h' }: Area
           </div>
 
           <div className={styles.xLabels}>
-            {data.map((point) => (
-              <span key={point.label} className={styles.xLabel}>
+            {data.map((point, index) => (
+              <span key={index} className={styles.xLabel}>
                 {point.label}
               </span>
             ))}
