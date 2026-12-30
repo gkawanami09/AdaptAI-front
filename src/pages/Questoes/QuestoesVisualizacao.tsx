@@ -5,15 +5,12 @@ import { QuestionProgressDots } from '../../components/ui/QuestionProgressDots'
 import { QuestionPromptCard } from '../../components/cards/QuestionPromptCard'
 import { AnswerOption } from '../../components/cards/AnswerOption'
 import { DicaCard } from '../../components/cards/DicaCard'
-import { AskAiCard } from '../../components/cards/AskAiCard'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
-import type { AskAiMessage } from '../../components/cards/AskAiCard'
 import {
   ArrowLeftIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   LightbulbIcon,
-  SparklesIcon,
   FlagIcon,
 } from '../../components/ui/icons'
 import styles from './QuestoesVisualizacao.module.css'
@@ -22,10 +19,6 @@ import { getListaQuestoes, responderQuestao, favoritarQuestao, finalizarLista } 
 import type { GetListaQuestoesResponse } from '../../types/questoesVisualizacao'
 
 const LETRAS = ['A', 'B', 'C', 'D', 'E']
-
-function horaAtual() {
-  return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-}
 
 export function QuestoesVisualizacao() {
   const { slug } = useParams<{ slug: string }>()
@@ -39,9 +32,6 @@ export function QuestoesVisualizacao() {
 
   const [currentIndex, setCurrentIndex] = useState(0)
   const [dicaAberta, setDicaAberta] = useState(false)
-  const [iaAberta, setIaAberta] = useState(false)
-  const [iaMensagens, setIaMensagens] = useState<AskAiMessage[]>([])
-  const [iaInput, setIaInput] = useState('')
   const [enviandoResposta, setEnviandoResposta] = useState(false)
   const [finalizando, setFinalizando] = useState(false)
   const [confirmandoFinalizacao, setConfirmandoFinalizacao] = useState(false)
@@ -71,9 +61,6 @@ export function QuestoesVisualizacao() {
 
   useEffect(() => {
     setDicaAberta(false)
-    setIaAberta(false)
-    setIaMensagens([])
-    setIaInput('')
   }, [currentIndex])
 
   const questao = dados?.questoes[currentIndex]
@@ -177,40 +164,6 @@ export function QuestoesVisualizacao() {
 
   function handlePedirDica() {
     setDicaAberta((prev) => !prev)
-    setIaAberta(false)
-  }
-
-  function handleExplicarComIA() {
-    if (!questao) return
-    setIaAberta((prev) => {
-      const abrindo = !prev
-      if (abrindo && iaMensagens.length === 0) {
-        setIaMensagens([
-          {
-            sender: 'ada',
-            text: `Vamos analisar juntos! Sobre "${questao.subject}": me diga qual parte da questão está te deixando em dúvida que eu explico com mais detalhes.`,
-            time: horaAtual(),
-          },
-        ])
-      }
-      return abrindo
-    })
-    setDicaAberta(false)
-  }
-
-  function handleEnviarPerguntaIA() {
-    if (!iaInput.trim()) return
-    const pergunta = iaInput
-    setIaMensagens((prev) => [
-      ...prev,
-      { sender: 'user', text: pergunta, time: horaAtual() },
-      {
-        sender: 'ada',
-        text: 'Ótima pergunta! Ainda não tenho acesso a explicações personalizadas aqui, mas em breve vou conseguir te responder isso com detalhes. Por enquanto, tenta revisar a dica da questão!',
-        time: horaAtual(),
-      },
-    ])
-    setIaInput('')
   }
 
   if (carregando) {
@@ -294,9 +247,6 @@ export function QuestoesVisualizacao() {
         <Button variant="outline" icon={<LightbulbIcon />} iconPosition="left" fullWidth={false} onClick={handlePedirDica}>
           Pedir dica
         </Button>
-        <Button variant="outline" icon={<SparklesIcon />} iconPosition="left" fullWidth={false} onClick={handleExplicarComIA}>
-          Explicar com IA
-        </Button>
         <Button
           variant="outline"
           fullWidth={false}
@@ -308,16 +258,6 @@ export function QuestoesVisualizacao() {
       </div>
 
       {dicaAberta && <DicaCard title="Dica" message={questao.hint} />}
-
-      {iaAberta && (
-        <AskAiCard
-          messages={iaMensagens}
-          value={iaInput}
-          onChange={setIaInput}
-          onSend={handleEnviarPerguntaIA}
-          onClose={() => setIaAberta(false)}
-        />
-      )}
 
       <div className={styles.navRow}>
         <Button
