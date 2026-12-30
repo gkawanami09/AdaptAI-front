@@ -56,7 +56,6 @@ import shellStyles from './components/layout/AppShell.module.css'
 import { AchievementNotificationProvider } from './contexts/AchievementNotificationContext'
 
 import { clearStoredAuth, fetchCurrentUser } from './services/auth'
-import { isMockAuthEnabled } from './services/api'
 import { getOnboarding } from './services/onboarding'
 import { getCookie, removeCookie, TOKEN_COOKIE_NAME } from './utils/cookies'
 import type { UserProfile } from './types/auth'
@@ -72,8 +71,7 @@ function GaranteAutenticacao() {
   useEffect(() => {
     async function checarPerfil() {
       const token = getCookie(TOKEN_COOKIE_NAME)
-      //retirar isMock depois de integrar com o back
-      if (!token && !isMockAuthEnabled()) {
+      if (!token) {
         setAutenticado(false)
         setCarregando(false)
         return

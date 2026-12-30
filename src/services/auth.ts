@@ -1,7 +1,6 @@
 import type { UserProfile } from '../types/auth'
 import { setCookie, TOKEN_COOKIE_NAME } from '../utils/cookies'
 
-import { isMockAuthEnabled } from './api'
 import { requestAuthJson, requestJson } from './api'
 
 const AUTH_PROFILE_STORAGE_KEY = 'adaptai_user_profile'
@@ -19,14 +18,6 @@ const DEFAULT_TELAS_PERMITIDAS = [
   'conquistas',
   'configuracoes',
 ]
-
-const MOCK_PROFILE: UserProfile = {
-  nome: 'Usuario de Teste',
-  nivelAcesso: 'admin',
-  nivel: 12,
-  xp: 4820,
-  telasPermitidas: DEFAULT_TELAS_PERMITIDAS,
-}
 
 type RegisterInput = {
   name: string
@@ -176,10 +167,6 @@ export async function redefinirSenha(token: string, novaSenha: string): Promise<
 }
 
 export async function fetchCurrentUser(): Promise<UserProfile> {
-  if (isMockAuthEnabled()) {
-    return MOCK_PROFILE
-  }
-
   const data = await requestAuthJson<UsuarioPerfilResponse>('/usuarios/perfil', {
     method: 'GET',
     headers: { 'Content-Type': 'application/json' },
