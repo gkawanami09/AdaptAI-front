@@ -31,10 +31,7 @@ import { Conquistas } from './pages/Conquistas/Conquistas'
 import { Configuracoes } from './pages/Configuracoes/Configuracoes'
 import { AdminDashboard } from './pages/Admin/AdminDashboard'
 import { AdminUsuariosLista } from './pages/Admin/AdminUsuariosLista'
-import { AdminUsuarioDetalhe } from './pages/Admin/AdminUsuarioDetalhe'
 import { AdminMateriasLista } from './pages/Admin/AdminMateriasLista'
-import { AdminAreasConhecimentoLista } from './pages/Admin/AdminAreasConhecimentoLista'
-import { AdminAreaConhecimentoNova } from './pages/Admin/AdminAreaConhecimentoNova'
 import { AdminMateriaDetalhe } from './pages/Admin/AdminMateriaDetalhe'
 import { AdminNovaMateria } from './pages/Admin/AdminNovaMateria'
 import { AdminNovoModulo } from './pages/Admin/AdminNovoModulo'
@@ -172,8 +169,6 @@ function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
           </Route>
 
-          {/* Telas ainda não implementadas — apontam para um placeholder até
-              cada uma ganhar sua própria página, seguindo o mesmo padrão acima */}
           <Route element={<PermissaoDaPagina idPagina="plano-de-estudos" />}>
             <Route path="/plano-de-estudos" element={<PlanoEstudos />} />
             <Route path="/plano-de-estudos/criar" element={<PlanoEstudosCriar />} />
@@ -223,11 +218,6 @@ function App() {
             <Route path="/admin" element={<AdminDashboard />} />
 
             <Route path="/admin/usuarios" element={<AdminUsuariosLista />} />
-            <Route path="/admin/usuarios/:id" element={<AdminUsuarioDetalhe />} />
-
-            <Route path="/admin/areas-conhecimento" element={<AdminAreasConhecimentoLista />} />
-            <Route path="/admin/areas-conhecimento/nova" element={<AdminAreaConhecimentoNova />} />
-            <Route path="/admin/areas-conhecimento/:id/editar" element={<AdminAreaConhecimentoNova />} />
 
             <Route path="/admin/materias" element={<AdminMateriasLista />} />
             <Route path="/admin/materias/:id" element={<AdminMateriaDetalhe />} />
