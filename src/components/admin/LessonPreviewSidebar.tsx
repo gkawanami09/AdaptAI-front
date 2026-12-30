@@ -1,6 +1,8 @@
 import { Badge } from '../ui/Badge'
 import { ClockIcon, FileTextIcon, PlayIcon } from '../ui/icons'
-import type { AulaConteudo, AulaDificuldade } from '../../types/aulas'
+import { DIFICULDADE_LABEL } from '../../constants/aulas'
+import { getYoutubeId } from '../../utils/youtube'
+import type { AulaDificuldade, PaginaAulaAdmin } from '../../types/aulas'
 import styles from './LessonPreviewSidebar.module.css'
 
 type LessonPreviewSidebarProps = {
@@ -10,18 +12,7 @@ type LessonPreviewSidebarProps = {
   dificuldade: AulaDificuldade
   ativo: boolean
   maisCobrado: boolean
-  conteudos: AulaConteudo[]
-}
-
-const DIFFICULTY_LABELS: Record<AulaDificuldade, string> = {
-  basico: 'Básico',
-  medio: 'Médio',
-  dificil: 'Difícil',
-}
-
-function youtubeId(url: string) {
-  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{11})/)
-  return match?.[1] ?? null
+  paginas: PaginaAulaAdmin[]
 }
 
 export function LessonPreviewSidebar({
@@ -31,11 +22,11 @@ export function LessonPreviewSidebar({
   dificuldade,
   ativo,
   maisCobrado,
-  conteudos,
+  paginas,
 }: LessonPreviewSidebarProps) {
-  const totalDuration = conteudos.reduce((total, item) => total + (Number(item.duracao) || 0), 0)
-  const video = conteudos.find((item) => item.tipo === 'video')
-  const videoId = youtubeId(video?.video?.video_link ?? '')
+  const totalDuration = paginas.reduce((total, item) => total + (item.duracao_minutos ?? 0), 0)
+  const video = paginas.find((item) => item.tipo === 'video')
+  const videoId = getYoutubeId(String(video?.conteudo.url ?? ''))
 
   return (
     <aside className={styles.sidebar}>
@@ -55,7 +46,7 @@ export function LessonPreviewSidebar({
           <div className={styles.lessonInfo}>
             <strong>{titulo || 'Título da nova aula'}</strong>
             <Badge color="blue">{materia || 'Matéria'}</Badge>
-            <span><ClockIcon /> {totalDuration} min <i /> {DIFFICULTY_LABELS[dificuldade]}</span>
+            <span><ClockIcon /> {totalDuration} min <i /> {DIFICULDADE_LABEL[dificuldade]}</span>
           </div>
         </div>
         <div className={styles.previewButton}>Ver aula</div>
@@ -66,7 +57,7 @@ export function LessonPreviewSidebar({
         <dl className={styles.summary}>
           <div><dt>Matéria</dt><dd>{materia || '—'}</dd></div>
           <div><dt>Tópico</dt><dd>{topico || '—'}</dd></div>
-          <div><dt>Conteúdos</dt><dd><FileTextIcon /> {conteudos.length}</dd></div>
+          <div><dt>Conteúdos</dt><dd><FileTextIcon /> {paginas.length}</dd></div>
           <div><dt>Tempo total</dt><dd>{totalDuration} min</dd></div>
           <div><dt>Status</dt><dd className={ativo ? styles.active : styles.draft}>{ativo ? 'Ativa' : 'Rascunho'}</dd></div>
           <div><dt>Mais cobrada</dt><dd>{maisCobrado ? 'Sim' : 'Não'}</dd></div>

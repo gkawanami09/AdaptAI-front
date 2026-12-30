@@ -1,6 +1,6 @@
 import { requestAuthJson } from "./api"
 
-import type { AulaAtualizarParams, AulaCriarParams, DeleteAulaResponse, GetAulaResponse, GetAulasParams, GetAulasPorMateriaParams, GetAulasPorMateriaResponse, GetAulasResponse, PatchAulaResponse, PostAulaResponse } from "../types/aulas"
+import type { AulaCriarParams, AulaResponse, DeleteAulaResponse, GetAulasParams, GetAulasResponse, GetTiposPaginaResponse } from "../types/aulas"
 
 const API_AULAS_PREFIX = "/admin/aulas"
 
@@ -27,20 +27,19 @@ export function getAulas(params: GetAulasParams = {}): Promise<GetAulasResponse>
     })
 }
 
-export async function getAulasPorMateria(params: GetAulasPorMateriaParams) {
-    return requestAuthJson<GetAulasPorMateriaResponse>(
-        `${API_AULAS_PREFIX}/por-materia/${params.materia_id}`,
-        {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json"
-            }
-        }
-    );
+export function getAulasPorMateria(materiaId: string) {
+    return getAulas({ materia_id: materiaId, limite: 200, ordenar: "ordem" })
+}
+
+export function getTiposPagina() {
+    return requestAuthJson<GetTiposPaginaResponse>(`${API_AULAS_PREFIX}/tipos-pagina`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" }
+    })
 }
 
 export async function postAula(params: AulaCriarParams) {
-    return requestAuthJson<PostAulaResponse>(API_AULAS_PREFIX, {
+    return requestAuthJson<AulaResponse>(API_AULAS_PREFIX, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -50,25 +49,17 @@ export async function postAula(params: AulaCriarParams) {
 }
 
 export async function getAula(aulaId: string) {
-    return requestAuthJson<GetAulaResponse>(`${API_AULAS_PREFIX}/${aulaId}`, {
+    return requestAuthJson<AulaResponse>(`${API_AULAS_PREFIX}/${aulaId}`, {
         method: "GET",
         headers: { "Content-Type": "application/json" }
     })
 }
 
-export async function patchAula(aulaId: string, params: Partial<AulaAtualizarParams>) {
-    return requestAuthJson<PatchAulaResponse>(`${API_AULAS_PREFIX}/${aulaId}`, {
+export async function patchAula(aulaId: string, params: Partial<AulaCriarParams>) {
+    return requestAuthJson<AulaResponse>(`${API_AULAS_PREFIX}/${aulaId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(params)
-    })
-}
-
-export async function patchAulasOrdem(topicoId: string, ordem: { id: string; ordem: number }[]) {
-    return requestAuthJson<void>(`/admin/modulos/${topicoId}/aulas/ordem`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ordem })
     })
 }
 

@@ -12,7 +12,7 @@
 .lessonHeader svg { width: 14px; }
 .summary h2, .topicNavigation h2 { margin: 0 0 12px; color: var(--text-h); font: 700 14px var(--heading); }
 .summary p { margin: 0; color: var(--text); font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
-.noVideo { display: grid; min-height: 260px; place-items: center; margin-top: 16px; border-radius: 14px; color: var(--text-muted); background: var(--bg); font-size: 13px; }
+.semConteudo { display: grid; min-height: 260px; place-items: center; margin-top: 16px; border-radius: 14px; color: var(--text-muted); background: var(--bg); font-size: 13px; }
 .topicNavigation > div { display: flex; flex-direction: column; gap: 6px; }
 .topicNavigation button { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 9px; width: 100%; padding: 10px; border: 0; border-radius: 11px; color: var(--text-h); background: transparent; text-align: left; cursor: pointer; }
 .topicNavigation button:hover, .topicNavigation .currentLesson { color: var(--primary); background: var(--primary-bg); }

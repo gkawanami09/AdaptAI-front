@@ -9,14 +9,13 @@ import { TitlePage } from '../../components/ui/TitlePage'
 import { ArrowLeftIcon, BarChartIcon, ClockIcon, SaveIcon } from '../../components/ui/icons'
 import { DicaCard } from '../../components/cards/DicaCard'
 import { NextLessonCard } from '../../components/cards/NextLessonCard'
-import { LessonContentRenderer, LessonVideo } from '../../components/lessons/LessonContentRenderer'
+import { PaginaAula } from '../../components/lessons/PaginaAula'
+import { DIFICULDADE_LABEL } from '../../constants/aulas'
 import { getMateriaPorId } from '../../services/materias'
 import { getTopicosPorMateria } from '../../services/modulos'
 import { getAula, getAulasPorMateria, patchAula } from '../../services/aulas'
 import type { Aula, AulaDetalhe } from '../../types/aulas'
 import styles from './AdminAulaPreview.module.css'
-
-const DIFFICULTY = { basico: 'Básico', medio: 'Médio', dificil: 'Difícil' }
 
 export function AdminAulaPreview() {
   const { materiaId, topicoId, aulaId } = useParams<{ materiaId: string; topicoId: string; aulaId: string }>()
@@ -34,15 +33,15 @@ export function AdminAulaPreview() {
     let canceled = false
     Promise.all([
       getAula(aulaId),
-      getAulasPorMateria({ materia_id: materiaId }),
+      getAulasPorMateria(materiaId),
       getMateriaPorId(materiaId),
       getTopicosPorMateria({ materia_id: materiaId }),
     ]).then(([lesson, list, subject, topics]) => {
       if (canceled) return
       setAula(lesson.aula)
-      setAulas(list.aulas.filter((item) => item.topico_id === topicoId).sort((a, b) => a.ordem - b.ordem))
+      setAulas(list.aulas.filter((item) => item.topico_id === topicoId))
       setMateria(subject.materia.nome)
-      setTopico(topics.topicos.find((item) => item.topico_id === topicoId)?.nome ?? '')
+      setTopico(topics.topicos.find((item) => item.id === topicoId)?.nome ?? '')
     }).catch((cause) => {
       console.error(cause)
       if (!canceled) setError('Não foi possível carregar a pré-visualização.')
@@ -55,8 +54,8 @@ export function AdminAulaPreview() {
   if (loading) return <AdminPageLayout><div className={styles.loading}><Loading text="Carregando pré-visualização..." /></div></AdminPageLayout>
   if (!aula) return <AdminPageLayout><div className={styles.alert}>{error || 'Aula não encontrada.'}</div></AdminPageLayout>
 
-  const duration = aula.conteudos.reduce((total, item) => total + (item.duracao || 0), 0)
-  const mainVideo = [...aula.conteudos].sort((a, b) => a.ordem - b.ordem).find((item) => item.ativo && item.tipo === 'video' && item.video)
+  const paginas = aula.paginas.filter((item) => item.ativo)
+  const duration = paginas.reduce((total, item) => total + (item.duracao_minutos ?? 0), 0)
   const index = aulas.findIndex((item) => item.id === aula.id)
   const next = index >= 0 ? aulas[index + 1] : undefined
 
@@ -96,12 +95,19 @@ export function AdminAulaPreview() {
             <section className={styles.hero}>
               <div className={styles.lessonHeader}>
                 <h1>{aula.titulo}</h1>
-                <div><Badge color="blue">{materia}</Badge><span><ClockIcon /> {duration} min</span><Badge color="gold">{DIFFICULTY[aula.dificuldade]}</Badge></div>
+                <div><Badge color="blue">{materia}</Badge><span><ClockIcon /> {duration} min</span><Badge color="gold">{DIFICULDADE_LABEL[aula.dificuldade]}</Badge></div>
               </div>
-              {mainVideo?.video ? <LessonVideo url={mainVideo.video.video_link} title={mainVideo.video.titulo} /> : <div className={styles.noVideo}>Esta aula não possui conteúdo em vídeo.</div>}
+              {!paginas.length ? <div className={styles.semConteudo}>Esta aula não possui conteúdos ativos.</div> : null}
             </section>
             {aula.resumo ? <section className={styles.summary}><h2>Resumo da aula</h2><p>{aula.resumo}</p></section> : null}
-            <LessonContentRenderer contents={aula.conteudos} hideFirstVideo />
+            {paginas.map((pagina, posicao) => (
+              <PaginaAula
+                key={pagina.id}
+                pagina={{ ...pagina, id: pagina.id ?? String(posicao), lista_slug: null }}
+                estado={{}}
+                onEstado={() => {}}
+              />
+            ))}
           </main>
           <aside className={styles.sidebar}>
             <section className={styles.topicNavigation}>
@@ -112,7 +118,7 @@ export function AdminAulaPreview() {
                 </button>
               ))}</div>
             </section>
-            {next ? <NextLessonCard title="Próxima aula" icon={<BarChartIcon />} iconColor="blue" lessonTitle={next.titulo} duration="Próxima na ordem" difficulty={DIFFICULTY[next.dificuldade]} /> : null}
+            {next ? <NextLessonCard title="Próxima aula" icon={<BarChartIcon />} iconColor="blue" lessonTitle={next.titulo} duration="Próxima na ordem" difficulty={DIFICULDADE_LABEL[next.dificuldade]} /> : null}
             <DicaCard icon="🤖" title="Dica da Ada" message="Revise textos, links e a ordem dos conteúdos antes de publicar a aula para os alunos." />
           </aside>
         </div>

@@ -16,8 +16,11 @@ import { LessonContentCard } from '../../components/admin/LessonContentCard'
 import { LessonPreviewSidebar } from '../../components/admin/LessonPreviewSidebar'
 import { getMateriaPorId } from '../../services/materias'
 import { getTopicosPorMateria } from '../../services/modulos'
-import { getAula, getAulasPorMateria, patchAula, postAula } from '../../services/aulas'
-import type { AulaConteudo, AulaDificuldade } from '../../types/aulas'
+import { getAula, getAulasPorMateria, getTiposPagina, patchAula, postAula } from '../../services/aulas'
+import { getListas } from '../../services/listas'
+import { DIFICULDADE_LABEL } from '../../constants/aulas'
+import type { AulaDificuldade, PaginaAulaAdmin, TipoPagina } from '../../types/aulas'
+import type { ListaResumo } from '../../types/listas'
 import styles from './AdminAulaNova.module.css'
 
 const STATUS_OPTIONS = [
@@ -25,15 +28,13 @@ const STATUS_OPTIONS = [
   { value: 'rascunho', label: 'Rascunho', color: 'gold' as const },
 ]
 
-function newContent(index: number, tipo: 'texto' | 'video' = 'texto'): AulaConteudo {
-  return {
-    tipo,
-    ordem: index + 1,
-    duracao: 0,
-    ativo: true,
-    texto: tipo === 'texto' ? { titulo: '', descricao: '' } : null,
-    video: tipo === 'video' ? { titulo: '', video_link: '', descricao: '' } : null,
-  }
+function novaPagina(index: number, tipo = 'texto'): PaginaAulaAdmin {
+  return { tipo, titulo: '', conteudo: {}, lista_questoes_id: null, duracao_minutos: null, ordem: index + 1, ativo: true }
+}
+
+function estaVazio(valor: unknown) {
+  if (Array.isArray(valor)) return !valor.some((item) => String(item).trim())
+  return valor === undefined || valor === null || !String(valor).trim()
 }
 
 function slugify(value: string) {
@@ -52,7 +53,9 @@ export function AdminAulaNova() {
   const [dificuldade, setDificuldade] = useState<AulaDificuldade>('medio')
   const [status, setStatus] = useState('ativo')
   const [maisCobrado, setMaisCobrado] = useState(false)
-  const [conteudos, setConteudos] = useState<AulaConteudo[]>([newContent(0)])
+  const [paginas, setPaginas] = useState<PaginaAulaAdmin[]>([novaPagina(0)])
+  const [tipos, setTipos] = useState<TipoPagina[]>([])
+  const [listas, setListas] = useState<ListaResumo[]>([])
   const [expanded, setExpanded] = useState(0)
   const [contentErrors, setContentErrors] = useState<string[]>([])
   const [carregando, setCarregando] = useState(true)
@@ -64,17 +67,21 @@ export function AdminAulaNova() {
     let canceled = false
     async function load() {
       try {
-        const [materiaResponse, topicosResponse, aulasResponse, lessonResponse] = await Promise.all([
+        const [materiaResponse, topicosResponse, aulasResponse, tiposResponse, listasResponse, lessonResponse] = await Promise.all([
           getMateriaPorId(materiaId!),
           getTopicosPorMateria({ materia_id: materiaId! }),
-          getAulasPorMateria({ materia_id: materiaId! }),
+          getAulasPorMateria(materiaId!),
+          getTiposPagina(),
+          getListas({ tipo_lista: 'fixa', limite: 200, ordenar: 'titulo-az' }),
           aulaId ? getAula(aulaId) : Promise.resolve(null),
         ])
         if (canceled) return
-        const topic = topicosResponse.topicos.find((item) => item.topico_id === topicoId)
+        const topic = topicosResponse.topicos.find((item) => item.id === topicoId)
         if (!topic) throw new Error('Tópico não encontrado')
         setMateriaNome(materiaResponse.materia.nome)
-        setTopicoNome(topic.nome ?? '')
+        setTopicoNome(topic.nome)
+        setTipos(tiposResponse.tipos)
+        setListas(listasResponse.listas)
         if (lessonResponse) {
           const lesson = lessonResponse.aula
           setTitulo(lesson.titulo)
@@ -83,7 +90,7 @@ export function AdminAulaNova() {
           setDificuldade(lesson.dificuldade)
           setStatus(lesson.ativo ? 'ativo' : 'rascunho')
           setMaisCobrado(lesson.mais_cobrado)
-          setConteudos(lesson.conteudos.length ? lesson.conteudos : [newContent(0)])
+          setPaginas(lesson.paginas.length ? lesson.paginas : [novaPagina(0)])
         } else {
           setOrdem(aulasResponse.aulas.filter((aula) => aula.topico_id === topicoId).length + 1)
         }
@@ -102,25 +109,27 @@ export function AdminAulaNova() {
     navigate(`/admin/materias/${materiaId}/modulos/${topicoId}`)
   }
 
-  function addContent(tipo: 'texto' | 'video') {
-    setConteudos((current) => [...current, newContent(current.length, tipo)])
-    setExpanded(conteudos.length)
+  function adicionarPagina(tipo: string) {
+    setPaginas((atuais) => [...atuais, novaPagina(atuais.length, tipo)])
+    setExpanded(paginas.length)
   }
 
-  function updateContent(index: number, content: AulaConteudo) {
-    setConteudos((current) => current.map((item, itemIndex) => itemIndex === index ? content : item))
+  function atualizarPagina(index: number, pagina: PaginaAulaAdmin) {
+    setPaginas((atuais) => atuais.map((item, posicao) => posicao === index ? pagina : item))
   }
 
-  function removeContent(index: number) {
-    setConteudos((current) => current.filter((_, itemIndex) => itemIndex !== index).map((item, itemIndex) => ({ ...item, ordem: itemIndex + 1 })))
-    setExpanded((current) => Math.max(0, current > index ? current - 1 : current))
+  function removerPagina(index: number) {
+    setPaginas((atuais) => atuais.filter((_, posicao) => posicao !== index).map((item, posicao) => ({ ...item, ordem: posicao + 1 })))
+    setExpanded((atual) => Math.max(0, atual > index ? atual - 1 : atual))
   }
 
-  function validateContents() {
-    return conteudos.map((content) => {
-      if (content.duracao < 0 || content.ordem < 1) return 'Informe duração e ordem válidas.'
-      if (content.tipo === 'texto' && (!content.texto?.titulo.trim() || !content.texto.descricao.trim())) return 'Preencha o título e a descrição deste texto.'
-      if (content.tipo === 'video' && (!content.video?.titulo.trim() || !content.video.video_link.trim())) return 'Preencha o título e o link deste vídeo.'
+  function validarPaginas() {
+    return paginas.map((pagina) => {
+      if (pagina.titulo.trim().length < 2) return 'Preencha o título deste conteúdo.'
+      if (pagina.ordem < 0 || (pagina.duracao_minutos !== null && pagina.duracao_minutos < 1)) return 'Informe duração e ordem válidas.'
+      if (pagina.tipo === 'questoes' && !pagina.lista_questoes_id) return 'Escolha a lista de questões.'
+      const obrigatorios = tipos.find((tipo) => tipo.slug === pagina.tipo)?.campos_obrigatorios ?? []
+      if (obrigatorios.some((campo) => estaVazio(pagina.conteudo[campo]))) return 'Preencha o conteúdo.'
       return ''
     })
   }
@@ -128,17 +137,16 @@ export function AdminAulaNova() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!materiaId || !topicoId) return
-    const errors = validateContents()
+    const errors = validarPaginas()
     setContentErrors(errors)
-    if (!conteudos.length || errors.some(Boolean)) {
-      setErro(!conteudos.length ? 'Adicione pelo menos um conteúdo à aula.' : 'Revise os conteúdos destacados.')
+    if (!paginas.length || errors.some(Boolean)) {
+      setErro(!paginas.length ? 'Adicione pelo menos um conteúdo à aula.' : 'Revise os conteúdos destacados.')
       return
     }
     setSalvando(true)
     setErro('')
     try {
       const payload = {
-        materia_id: materiaId,
         topico_id: topicoId,
         titulo: titulo.trim(),
         resumo: resumo.trim() || null,
@@ -146,7 +154,11 @@ export function AdminAulaNova() {
         mais_cobrado: maisCobrado,
         ordem,
         ativo: status === 'ativo',
-        conteudos,
+        paginas: paginas.map((pagina) =>
+          Array.isArray(pagina.conteudo.itens)
+            ? { ...pagina, conteudo: { ...pagina.conteudo, itens: pagina.conteudo.itens.filter((item) => !estaVazio(item)) } }
+            : pagina,
+        ),
       }
       const response = aulaId
         ? await patchAula(aulaId, payload)
@@ -154,7 +166,7 @@ export function AdminAulaNova() {
       navigate(`/admin/materias/${materiaId}/modulos/${topicoId}/aulas/${response.aula.id}/preview`)
     } catch (error) {
       console.error(error)
-      setErro('Não foi possível salvar a aula. Verifique os dados e tente novamente.')
+      setErro(error instanceof Error ? error.message : 'Não foi possível salvar a aula. Verifique os dados e tente novamente.')
     } finally {
       setSalvando(false)
     }
@@ -168,7 +180,7 @@ export function AdminAulaNova() {
           { label: 'Matérias', to: '/admin/materias' },
           { label: materiaNome || 'Matéria', to: `/admin/materias/${materiaId}` },
           { label: topicoNome || 'Tópico', to: `/admin/materias/${materiaId}/modulos/${topicoId}` },
-          { label: 'Nova aula' },
+          { label: editing ? 'Editar aula' : 'Nova aula' },
         ]} />
 
         <div className={styles.header}>
@@ -207,9 +219,9 @@ export function AdminAulaNova() {
                 <small>{resumo.length}/300</small>
               </label>
               <div className={styles.settingsGrid}>
-                <TextField label="Ordem de exibição *" type="number" min={1} value={ordem} onChange={(event) => setOrdem(Number(event.target.value))} required />
+                <TextField label="Ordem de exibição *" type="number" min={0} value={ordem} onChange={(event) => setOrdem(Number(event.target.value))} required />
                 <SelectField label="Dificuldade *" value={dificuldade} onChange={(event) => setDificuldade(event.target.value as AulaDificuldade)}>
-                  <option value="basico">Básico</option><option value="medio">Médio</option><option value="dificil">Difícil</option>
+                  {Object.entries(DIFICULDADE_LABEL).map(([valor, label]) => <option key={valor} value={valor}>{label}</option>)}
                 </SelectField>
                 <div className={styles.fieldGroup}><span>Status *</span><StatusToggle options={STATUS_OPTIONS} value={status} onChange={setStatus} /></div>
                 <div className={styles.switchSetting}><Switch checked={maisCobrado} onChange={setMaisCobrado} label="Mais cobrada" /><span><strong>Mais cobrada</strong><small>Destaca esta aula para o aluno.</small></span></div>
@@ -218,23 +230,24 @@ export function AdminAulaNova() {
 
             <CardDiv>
               <div className={styles.contentsHeading}>
-                <div><CardHeading>Conteúdos da aula</CardHeading><p>Adicione textos e vídeos na ordem em que serão estudados.</p></div>
+                <div><CardHeading>Conteúdos da aula</CardHeading><p>Adicione os conteúdos na ordem em que serão estudados.</p></div>
                 <div className={styles.addActions}>
-                  <Button type="button" variant="outline" size="sm" fullWidth={false} icon={<PlusIcon />} iconPosition="left" onClick={() => addContent('texto')}>Texto</Button>
-                  <Button type="button" size="sm" fullWidth={false} icon={<PlusIcon />} iconPosition="left" onClick={() => addContent('video')}>Vídeo</Button>
+                  {tipos.map((tipo) => (
+                    <Button key={tipo.slug} type="button" variant="outline" size="sm" fullWidth={false} icon={<PlusIcon />} iconPosition="left" onClick={() => adicionarPagina(tipo.slug)}>{tipo.nome}</Button>
+                  ))}
                 </div>
               </div>
               <div className={styles.contentsList}>
-                {conteudos.map((content, index) => (
-                  <LessonContentCard key={`${index}-${content.tipo}`} content={content} index={index} expanded={expanded === index} error={contentErrors[index]} onToggle={() => setExpanded(expanded === index ? -1 : index)} onChange={(next) => updateContent(index, next)} onRemove={() => removeContent(index)} />
+                {paginas.map((pagina, index) => (
+                  <LessonContentCard key={pagina.id ?? `nova-${index}`} pagina={pagina} tipos={tipos} listas={listas} index={index} expanded={expanded === index} error={contentErrors[index]} onToggle={() => setExpanded(expanded === index ? -1 : index)} onChange={(next) => atualizarPagina(index, next)} onRemove={() => removerPagina(index)} />
                 ))}
-                {!conteudos.length ? <div className={styles.empty}>Nenhum conteúdo adicionado.</div> : null}
+                {!paginas.length ? <div className={styles.empty}>Nenhum conteúdo adicionado.</div> : null}
               </div>
             </CardDiv>
           </main>
 
           <div className={styles.sideColumn}>
-            <LessonPreviewSidebar titulo={titulo} materia={materiaNome} topico={topicoNome} dificuldade={dificuldade} ativo={status === 'ativo'} maisCobrado={maisCobrado} conteudos={conteudos} />
+            <LessonPreviewSidebar titulo={titulo} materia={materiaNome} topico={topicoNome} dificuldade={dificuldade} ativo={status === 'ativo'} maisCobrado={maisCobrado} paginas={paginas} />
           </div>
         </form>
       </div>

@@ -24,7 +24,7 @@ const ITENS_POR_PAGINA = 6
 
 const DIFICULDADE_FILTERS: { value: AulaDificuldade | 'todas'; label: string }[] = [
   { value: 'todas', label: 'Todas' },
-  { value: 'basico', label: 'Básico' },
+  { value: 'facil', label: 'Fácil' },
   { value: 'medio', label: 'Médio' },
   { value: 'dificil', label: 'Difícil' },
 ]
@@ -44,11 +44,11 @@ function getIconColor(seed: string): CardIconColor {
 }
 
 function contarTipo(aula: AulaResumo, tipo: 'texto' | 'video') {
-  return aula.conteudos.filter((conteudo) => conteudo.tipo === tipo).length
+  return aula.paginas.filter((pagina) => pagina.tipo === tipo).length
 }
 
 function duracaoTotal(aula: AulaResumo) {
-  return aula.conteudos.reduce((soma, conteudo) => soma + conteudo.duracao, 0)
+  return aula.paginas.reduce((soma, pagina) => soma + (pagina.duracao_minutos ?? 0), 0)
 }
 
 export function AdminAulaLista() {
@@ -97,8 +97,8 @@ export function AdminAulaLista() {
 
       setAulas(resposta.aulas)
       setTotalPaginas(resposta.total_paginas)
-      setTotalAulas(resposta.total_aulas)
-      setTotalConteudos(resposta.total_conteudos)
+      setTotalAulas(resposta.total_registros)
+      setTotalConteudos(resposta.total_paginas_aula)
       setTotalPublicadas(resposta.total_publicadas)
       setTotalMaisCobradas(resposta.total_mais_cobradas)
     } catch (err) {
@@ -158,7 +158,7 @@ export function AdminAulaLista() {
 
         <div className={styles.statsRow}>
           <AdminStatCard icon={<BookIcon />} iconColor="purple" label="Total de aulas" value={String(totalAulas)} sublabel="Aulas cadastradas" />
-          <AdminStatCard icon={<FileTextIcon />} iconColor="blue" label="Conteúdos" value={String(totalConteudos)} sublabel="Vídeos + Textos" />
+          <AdminStatCard icon={<FileTextIcon />} iconColor="blue" label="Conteúdos" value={String(totalConteudos)} sublabel="Páginas das aulas" />
           <AdminStatCard icon={<CheckCircleIcon />} iconColor="green" label="Publicadas" value={String(totalPublicadas)} sublabel="Aulas ativas" />
           <AdminStatCard icon={<StarIcon />} iconColor="gold" label="Mais cobradas" value={String(totalMaisCobradas)} sublabel="Aulas favoritas" />
         </div>
@@ -280,7 +280,7 @@ export function AdminAulaLista() {
       {aulaParaExcluir && (
         <ConfirmDialog
           title="Excluir aula"
-          description={`Tem certeza que deseja excluir "${aulaParaExcluir.titulo}"? Os conteúdos (vídeos e textos) desta aula também serão removidos.`}
+          description={`Tem certeza que deseja excluir "${aulaParaExcluir.titulo}"? Os conteúdos desta aula e o progresso dos alunos nela também serão removidos.`}
           confirmando={excluindo}
           onConfirm={handleExcluir}
           onClose={() => setAulaParaExcluir(null)}

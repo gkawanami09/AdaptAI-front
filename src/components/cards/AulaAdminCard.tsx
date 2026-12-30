@@ -7,17 +7,12 @@ import { Badge } from '../ui/Badge'
 import type { BadgeColor } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { ClockIcon, FileTextIcon, FolderIcon, PencilIcon, PlayIcon, StarIcon, XIcon } from '../ui/icons'
+import { DIFICULDADE_LABEL } from '../../constants/aulas'
 import type { AulaDificuldade } from '../../types/aulas'
 import styles from './AulaAdminCard.module.css'
 
-const DIFICULDADE_LABEL: Record<AulaDificuldade, string> = {
-  basico: 'Básico',
-  medio: 'Médio',
-  dificil: 'Difícil',
-}
-
 const DIFICULDADE_COLOR: Record<AulaDificuldade, BadgeColor> = {
-  basico: 'green',
+  facil: 'green',
   medio: 'gold',
   dificil: 'red',
 }

@@ -1,23 +1,39 @@
+import type { ComponentType } from 'react'
 import { Button } from '../ui/Button'
 import { SelectField } from '../ui/SelectField'
 import { Switch } from '../ui/Switch'
 import { TextField } from '../ui/TextField'
 import { ChevronDownIcon, ChevronRightIcon, XIcon } from '../ui/icons'
-import type { AulaConteudo, AulaConteudoTipo } from '../../types/aulas'
+import type { PaginaAulaAdmin, TipoPagina } from '../../types/aulas'
+import type { ListaResumo } from '../../types/listas'
 import styles from './LessonContentCard.module.css'
 
 type LessonContentCardProps = {
-  content: AulaConteudo
+  pagina: PaginaAulaAdmin
+  tipos: TipoPagina[]
+  listas: ListaResumo[]
   index: number
   expanded: boolean
   error?: string
   onToggle: () => void
-  onChange: (content: AulaConteudo) => void
+  onChange: (pagina: PaginaAulaAdmin) => void
   onRemove: () => void
 }
 
+type EditorProps = Pick<LessonContentCardProps, 'pagina' | 'listas' | 'onChange'>
+
+// Tipo novo de página = um editor e uma linha aqui.
+const EDITOR_POR_TIPO: Record<string, ComponentType<EditorProps>> = {
+  texto: EditorTexto,
+  video: EditorVideo,
+  conceitos: EditorConceitos,
+  questoes: EditorQuestoes,
+}
+
 export function LessonContentCard({
-  content,
+  pagina,
+  tipos,
+  listas,
   index,
   expanded,
   error,
@@ -25,24 +41,8 @@ export function LessonContentCard({
   onChange,
   onRemove,
 }: LessonContentCardProps) {
-  const data = content.tipo === 'texto' ? content.texto : content.video
-
-  function changeType(tipo: AulaConteudoTipo) {
-    onChange({
-      ...content,
-      tipo,
-      texto: tipo === 'texto' ? { titulo: data?.titulo ?? '', descricao: data?.descricao ?? '' } : null,
-      video: tipo === 'video' ? { titulo: data?.titulo ?? '', video_link: '', descricao: data?.descricao ?? '' } : null,
-    })
-  }
-
-  function changeData(field: 'titulo' | 'descricao' | 'video_link', value: string) {
-    if (content.tipo === 'texto') {
-      onChange({ ...content, texto: { ...content.texto!, [field]: value } })
-      return
-    }
-    onChange({ ...content, video: { ...content.video!, [field]: value } })
-  }
+  const Editor = EDITOR_POR_TIPO[pagina.tipo] ?? EditorDesconhecido
+  const nomeTipo = tipos.find((tipo) => tipo.slug === pagina.tipo)?.nome ?? pagina.tipo
 
   return (
     <article className={`${styles.card}${error ? ` ${styles.cardError}` : ''}`}>
@@ -51,8 +51,8 @@ export function LessonContentCard({
           {expanded ? <ChevronDownIcon /> : <ChevronRightIcon />}
           <span className={styles.number}>{index + 1}</span>
           <span>
-            <strong>{data?.titulo || `Conteúdo ${index + 1}`}</strong>
-            <small>{content.tipo === 'video' ? 'Vídeo' : 'Texto'} · {content.duracao || 0} min</small>
+            <strong>{pagina.titulo || `Conteúdo ${index + 1}`}</strong>
+            <small>{nomeTipo} · {pagina.duracao_minutos ?? 0} min</small>
           </span>
         </button>
         <Button type="button" variant="outline" size="sm" fullWidth={false} icon={<XIcon />} onClick={onRemove}>
@@ -63,65 +63,120 @@ export function LessonContentCard({
       {expanded ? (
         <div className={styles.body}>
           <div className={styles.grid}>
-            <SelectField label="Tipo *" value={content.tipo} onChange={(event) => changeType(event.target.value as AulaConteudoTipo)}>
-              <option value="texto">Texto</option>
-              <option value="video">Vídeo</option>
+            <SelectField
+              label="Tipo *"
+              value={pagina.tipo}
+              onChange={(event) => onChange({ ...pagina, tipo: event.target.value, conteudo: {}, lista_questoes_id: null })}
+            >
+              {tipos.map((tipo) => (
+                <option key={tipo.slug} value={tipo.slug}>{tipo.nome}</option>
+              ))}
             </SelectField>
             <TextField
               label="Ordem *"
               type="number"
-              min={1}
-              value={content.ordem}
-              onChange={(event) => onChange({ ...content, ordem: Number(event.target.value) })}
+              min={0}
+              value={pagina.ordem}
+              onChange={(event) => onChange({ ...pagina, ordem: Number(event.target.value) })}
               required
             />
             <TextField
-              label="Duração (minutos) *"
+              label="Duração (minutos)"
               type="number"
-              min={0}
-              value={content.duracao}
-              onChange={(event) => onChange({ ...content, duracao: Number(event.target.value) })}
-              required
+              min={1}
+              value={pagina.duracao_minutos ?? ''}
+              onChange={(event) => onChange({ ...pagina, duracao_minutos: event.target.value ? Number(event.target.value) : null })}
             />
             <div className={styles.switchField}>
               <span>Conteúdo ativo</span>
-              <Switch checked={content.ativo} onChange={(ativo) => onChange({ ...content, ativo })} label="Conteúdo ativo" />
+              <Switch checked={pagina.ativo} onChange={(ativo) => onChange({ ...pagina, ativo })} label="Conteúdo ativo" />
             </div>
           </div>
 
           <TextField
             label="Título *"
-            placeholder={content.tipo === 'video' ? 'Ex.: Resolução em vídeo' : 'Ex.: Conceitos fundamentais'}
-            value={data?.titulo ?? ''}
-            onChange={(event) => changeData('titulo', event.target.value)}
+            placeholder="Ex.: Conceitos fundamentais"
+            value={pagina.titulo}
+            onChange={(event) => onChange({ ...pagina, titulo: event.target.value })}
+            minLength={2}
+            maxLength={150}
             required
           />
 
-          {content.tipo === 'video' ? (
-            <TextField
-              label="Link do YouTube *"
-              type="url"
-              placeholder="https://www.youtube.com/watch?v=..."
-              value={content.video?.video_link ?? ''}
-              onChange={(event) => changeData('video_link', event.target.value)}
-              required
-            />
-          ) : null}
-
-          <label className={styles.textareaField}>
-            <span>Descrição {content.tipo === 'texto' ? '*' : ''}</span>
-            <textarea
-              className={styles.textarea}
-              rows={5}
-              placeholder="Descreva o conteúdo, explicações e observações importantes..."
-              value={data?.descricao ?? ''}
-              onChange={(event) => changeData('descricao', event.target.value)}
-              required={content.tipo === 'texto'}
-            />
-          </label>
+          <Editor pagina={pagina} listas={listas} onChange={onChange} />
           {error ? <p className={styles.error}>{error}</p> : null}
         </div>
       ) : null}
     </article>
   )
+}
+
+function EditorTexto({ pagina, onChange }: EditorProps) {
+  return (
+    <label className={styles.textareaField}>
+      <span>Texto * (aceita Markdown)</span>
+      <textarea
+        className={styles.textarea}
+        rows={8}
+        placeholder="Escreva o conteúdo, explicações e observações importantes..."
+        value={String(pagina.conteudo.markdown ?? '')}
+        onChange={(event) => onChange({ ...pagina, conteudo: { ...pagina.conteudo, markdown: event.target.value } })}
+        required
+      />
+    </label>
+  )
+}
+
+function EditorVideo({ pagina, onChange }: EditorProps) {
+  return (
+    <TextField
+      label="Link do vídeo *"
+      type="url"
+      placeholder="https://www.youtube.com/watch?v=..."
+      value={String(pagina.conteudo.url ?? '')}
+      onChange={(event) => onChange({ ...pagina, conteudo: { ...pagina.conteudo, url: event.target.value } })}
+      required
+    />
+  )
+}
+
+function EditorConceitos({ pagina, onChange }: EditorProps) {
+  const itens = Array.isArray(pagina.conteudo.itens) ? pagina.conteudo.itens : []
+
+  return (
+    <label className={styles.textareaField}>
+      <span>Conceitos * (um por linha)</span>
+      <textarea
+        className={styles.textarea}
+        rows={5}
+        value={itens.join('\n')}
+        onChange={(event) => onChange({ ...pagina, conteudo: { ...pagina.conteudo, itens: event.target.value.split('\n') } })}
+        required
+      />
+    </label>
+  )
+}
+
+function EditorQuestoes({ pagina, listas, onChange }: EditorProps) {
+  const listaId = pagina.lista_questoes_id ?? ''
+  const foraDasOpcoes = listaId !== '' && !listas.some((lista) => lista.id === listaId)
+
+  return (
+    <SelectField
+      label="Lista de questões *"
+      placeholder="Selecione a lista"
+      value={listaId}
+      onChange={(event) => onChange({ ...pagina, lista_questoes_id: event.target.value })}
+      required
+    >
+      {foraDasOpcoes ? <option value={listaId}>Lista atual</option> : null}
+      {listas.map((lista) => (
+        <option key={lista.id} value={lista.id}>{lista.titulo}</option>
+      ))}
+    </SelectField>
+  )
+}
+
+function EditorDesconhecido() {
+  return <p className={styles.error}>Este tipo de conteúdo ainda não pode ser editado aqui. O que já existe será mantido.</p>
 }
