@@ -76,7 +76,7 @@ export function AdminQuestoesLista() {
 
       setQuestoes(resposta.questoes)
       setTotalPaginas(resposta.total_paginas || 1)
-      setTotalQuestoes(resposta.total_questoes)
+      setTotalQuestoes(resposta.total_registros)
       setTotalPublicadas(resposta.total_publicadas)
       setTotalInativas(resposta.total_inativas)
       setTotalAlternativas(resposta.total_alternativas)

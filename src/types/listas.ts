@@ -1,5 +1,3 @@
-import type { QuestaoDificuldade } from './questoes'
-
 export type ListaTipo = 'fixa' | 'gerada_ia' | 'questoes_erradas' | 'favoritas' | 'revisao'
 
 export type ItemLista = {
@@ -12,14 +10,9 @@ export type Lista = {
   usuario_id: string | null
   titulo: string
   descricao: string | null
-  tipo_prova_id: string | null
   materia_id: string | null
-  topico_id: string | null
-  dificuldade: QuestaoDificuldade | null
   tipo_lista: ListaTipo
   criado_em: string
-  atualizado_em: string
-  criado_por: string | null
 }
 
 export type ListaResumo = Lista & {
@@ -45,7 +38,6 @@ export type GetListasResponse = {
   limite: number
   total_registros: number
   total_paginas: number
-  total_listas: number
   listas: ListaResumo[]
 }
 
@@ -62,10 +54,7 @@ export type ItemListaPayload = {
 export type PostListaParams = {
   titulo: string
   descricao?: string | null
-  tipo_prova_id?: string | null
   materia_id?: string | null
-  topico_id?: string | null
-  dificuldade?: QuestaoDificuldade | null
   tipo_lista: ListaTipo
   itens?: ItemListaPayload[]
 }

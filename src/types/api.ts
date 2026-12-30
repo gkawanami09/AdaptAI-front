@@ -1,3 +1,4 @@
 export type ApiErrorBody = {
-  detail?: string
+  // texto, ou a lista de erros de validação do FastAPI
+  detail?: unknown
 }

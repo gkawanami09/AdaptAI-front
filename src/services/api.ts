@@ -10,7 +10,7 @@ export function isMockAuthEnabled(): boolean {
 export async function parseApiError(response: Response): Promise<string> {
   try {
     const data = (await response.json()) as ApiErrorBody
-    return data.detail || 'Nao foi possivel concluir a solicitacao.'
+    return typeof data.detail === 'string' && data.detail ? data.detail : 'Nao foi possivel concluir a solicitacao.'
   } catch {
     return 'Nao foi possivel concluir a solicitacao.'
   }

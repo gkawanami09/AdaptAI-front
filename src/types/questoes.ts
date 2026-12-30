@@ -2,7 +2,6 @@ export type QuestaoDificuldade = 'facil' | 'medio' | 'dificil'
 export type AlternativaLetra = 'A' | 'B' | 'C' | 'D' | 'E'
 
 export type AlternativaQuestao = {
-  id?: string
   letra: AlternativaLetra
   texto: string
   correta: boolean
@@ -12,8 +11,7 @@ export type Questao = {
   id: string
   tipo_prova_id: string | null
   materia_id: string
-  topico_id: string | null
-  aula_id: string | null
+  topico_id: string
   ano: number | null
   dificuldade: QuestaoDificuldade
   enunciado: string
@@ -21,9 +19,6 @@ export type Questao = {
   dica: string | null
   explicacao: string | null
   ativo: boolean
-  criado_em: string
-  atualizado_em: string
-  alternativa_correta: string | null
 }
 
 export type QuestaoDetalhe = Questao & {
@@ -50,7 +45,6 @@ export type GetQuestoesResponse = {
   limite: number
   total_registros: number
   total_paginas: number
-  total_questoes: number
   total_publicadas: number
   total_inativas: number
   total_alternativas: number
@@ -70,9 +64,7 @@ export type AlternativaPayload = {
 
 export type PostQuestaoParams = {
   tipo_prova_id?: string | null
-  materia_id: string
-  topico_id?: string | null
-  aula_id?: string | null
+  topico_id: string
   ano?: number | null
   dificuldade?: QuestaoDificuldade
   enunciado: string

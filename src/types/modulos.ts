@@ -1,11 +1,10 @@
 export type Topico = {
-    topico_id: string;
+    id: string;
     materia_id: string;
-    nome: string | null;
+    nome: string;
     slug: string;
-    descricao: string;
+    descricao: string | null;
     ordem: number;
-    atualizado_em: string;
     icone: string | null;
     ativo: boolean;
 }

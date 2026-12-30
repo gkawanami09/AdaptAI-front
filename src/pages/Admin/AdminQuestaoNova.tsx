@@ -14,12 +14,10 @@ import { CardHeading } from '../../components/cards/CardHeading'
 import { AlternativeEditor } from '../../components/admin/AlternativeEditor'
 import { getMaterias } from '../../services/materias'
 import { getTopicosPorMateria } from '../../services/modulos'
-import { getAulasPorMateria } from '../../services/aulas'
 import { getTiposProva } from '../../services/tiposProva'
 import { getQuestaoPorId, patchQuestao, postQuestao } from '../../services/questoes'
 import type { Materias } from '../../types/materias'
 import type { Topico } from '../../types/modulos'
-import type { Aula } from '../../types/aulas'
 import type { TipoProva } from '../../types/tiposProva'
 import type { AlternativaLetra, AlternativaQuestao, QuestaoDificuldade } from '../../types/questoes'
 import styles from './AdminQuestaoNova.module.css'
@@ -42,12 +40,10 @@ export function AdminQuestaoNova() {
 
   const [materias, setMaterias] = useState<Materias[]>([])
   const [topicos, setTopicos] = useState<Topico[]>([])
-  const [aulas, setAulas] = useState<Aula[]>([])
   const [tiposProva, setTiposProva] = useState<TipoProva[]>([])
 
   const [materiaId, setMateriaId] = useState('')
   const [topicoId, setTopicoId] = useState('')
-  const [aulaId, setAulaId] = useState('')
   const [tipoProvaId, setTipoProvaId] = useState('')
   const [ano, setAno] = useState('')
   const [imagemUrl, setImagemUrl] = useState('')
@@ -80,8 +76,7 @@ export function AdminQuestaoNova() {
         if (questaoResponse) {
           const questao = questaoResponse.questao
           setMateriaId(questao.materia_id)
-          setTopicoId(questao.topico_id ?? '')
-          setAulaId(questao.aula_id ?? '')
+          setTopicoId(questao.topico_id)
           setTipoProvaId(questao.tipo_prova_id ?? '')
           setAno(questao.ano ? String(questao.ano) : '')
           setImagemUrl(questao.imagem_url ?? '')
@@ -109,27 +104,22 @@ export function AdminQuestaoNova() {
   useEffect(() => {
     if (!materiaId) {
       setTopicos([])
-      setAulas([])
       return
     }
 
     let cancelado = false
 
-    async function carregarDependencias() {
+    async function carregarTopicos() {
       try {
-        const [topicosResponse, aulasResponse] = await Promise.all([
-          getTopicosPorMateria({ materia_id: materiaId }),
-          getAulasPorMateria({ materia_id: materiaId }),
-        ])
+        const topicosResponse = await getTopicosPorMateria({ materia_id: materiaId })
         if (cancelado) return
         setTopicos(topicosResponse.topicos)
-        setAulas(aulasResponse.aulas)
       } catch (error) {
         console.error(error)
       }
     }
 
-    carregarDependencias()
+    carregarTopicos()
     return () => {
       cancelado = true
     }
@@ -163,6 +153,10 @@ export function AdminQuestaoNova() {
       setErro('Selecione a matéria da questão.')
       return
     }
+    if (!topicoId) {
+      setErro('Selecione o tópico da questão.')
+      return
+    }
     if (alternativas.length < 2 || !alternativas.some((alt) => alt.correta)) {
       setErro('Adicione ao menos duas alternativas e marque a correta.')
       return
@@ -178,9 +172,7 @@ export function AdminQuestaoNova() {
 
     const payload = {
       tipo_prova_id: tipoProvaId || null,
-      materia_id: materiaId,
-      topico_id: topicoId || null,
-      aula_id: aulaId || null,
+      topico_id: topicoId,
       ano: ano ? Number(ano) : null,
       dificuldade,
       enunciado: enunciado.trim(),
@@ -202,7 +194,7 @@ export function AdminQuestaoNova() {
       navigate('/admin/questoes')
     } catch (error) {
       console.error(error)
-      setErro('Não foi possível salvar a questão. Verifique os dados e tente novamente.')
+      setErro(error instanceof Error ? error.message : 'Não foi possível salvar a questão. Verifique os dados e tente novamente.')
     } finally {
       setSalvando(false)
     }
@@ -249,7 +241,6 @@ export function AdminQuestaoNova() {
                   onChange={(event) => {
                     setMateriaId(event.target.value)
                     setTopicoId('')
-                    setAulaId('')
                   }}
                   disabled={carregando}
                   required
@@ -263,30 +254,16 @@ export function AdminQuestaoNova() {
 
                 <SelectField
                   id="topico"
-                  label="Tópico"
-                  placeholder="Selecione o tópico (opcional)"
+                  label="Tópico *"
+                  placeholder="Selecione o tópico"
                   value={topicoId}
                   onChange={(event) => setTopicoId(event.target.value)}
                   disabled={carregando || !materiaId}
+                  required
                 >
                   {topicos.map((topico) => (
-                    <option key={topico.topico_id} value={topico.topico_id}>
+                    <option key={topico.id} value={topico.id}>
                       {topico.nome}
-                    </option>
-                  ))}
-                </SelectField>
-
-                <SelectField
-                  id="aula"
-                  label="Aula"
-                  placeholder="Selecione a aula (opcional)"
-                  value={aulaId}
-                  onChange={(event) => setAulaId(event.target.value)}
-                  disabled={carregando || !materiaId}
-                >
-                  {aulas.map((aula) => (
-                    <option key={aula.id} value={aula.id}>
-                      {aula.titulo}
                     </option>
                   ))}
                 </SelectField>

@@ -4,7 +4,6 @@ export type TipoProva = {
   slug: string
   descricao: string | null
   ativo: boolean
-  criado_em: string
 }
 
 export type GetTiposProvaParams = {

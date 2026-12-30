@@ -81,7 +81,7 @@ export function AdminListasLista() {
 
       setListas(resposta.listas)
       setTotalPaginas(resposta.total_paginas || 1)
-      setTotalListas(resposta.total_listas)
+      setTotalListas(resposta.total_registros)
     } catch (err) {
       console.error(err)
       setErro(true)

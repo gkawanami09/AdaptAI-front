@@ -19,7 +19,6 @@ import {
   PencilIcon,
   PlusIcon,
   BookIcon,
-  CalendarIcon,
   TargetIcon,
   SearchIcon,
   ChevronDownIcon,
@@ -30,7 +29,7 @@ import styles from './AdminModuloDetalhe.module.css'
 
 import { getMateriaPorId } from '../../services/materias'
 import { getTopicosPorMateria } from '../../services/modulos'
-import { deleteAula, getAulasPorMateria, patchAulasOrdem } from '../../services/aulas'
+import { deleteAula, getAulasPorMateria, patchAula } from '../../services/aulas'
 import type { Topico } from '../../types/modulos'
 import type { Aula } from '../../types/aulas'
 
@@ -41,18 +40,12 @@ const TABS = [
 ]
 
 const DIFICULDADE_CONFIG = {
-  basico: { label: 'Básico', color: 'teal' as const },
+  facil: { label: 'Fácil', color: 'teal' as const },
   medio: { label: 'Médio', color: 'gold' as const },
   dificil: { label: 'Difícil', color: 'red' as const },
 }
 
 const ICONE_TOPICO_PADRAO = '📘'
-
-function formatarData(iso: string) {
-  const data = new Date(iso)
-  if (Number.isNaN(data.getTime())) return '—'
-  return data.toLocaleDateString('pt-BR')
-}
 
 export function AdminModuloDetalhe() {
   const navigate = useNavigate()
@@ -92,13 +85,13 @@ export function AdminModuloDetalhe() {
         const [respostaMateria, respostaTopicos, respostaAulas] = await Promise.all([
           getMateriaPorId(materiaId!),
           getTopicosPorMateria({ materia_id: materiaId! }),
-          getAulasPorMateria({ materia_id: materiaId! }),
+          getAulasPorMateria(materiaId!),
         ])
         if (cancelado) return
 
         setMateriaNome(respostaMateria.materia.nome)
 
-        const encontrado = respostaTopicos.topicos.find((item) => item.topico_id === topicoId)
+        const encontrado = respostaTopicos.topicos.find((item) => item.id === topicoId)
         if (!encontrado) {
           setErro('Não foi possível encontrar esse módulo.')
           return
@@ -185,18 +178,17 @@ export function AdminModuloDetalhe() {
   }
 
   async function persistirOrdem(novaOrdem: Aula[], anterior: Aula[]) {
-    if (!topicoId) return
     setErroOrdem('')
 
     try {
-      await patchAulasOrdem(
-        topicoId,
-        novaOrdem.map((aula) => ({ id: aula.id, ordem: aula.ordem })),
-      )
+      const alteradas = novaOrdem.filter((aula) => anterior.find((item) => item.id === aula.id)?.ordem !== aula.ordem)
+      await Promise.all(alteradas.map((aula) => patchAula(aula.id, { ordem: aula.ordem })))
     } catch (err) {
       console.error(err)
-      setAulas(anterior)
       setErroOrdem('Não foi possível salvar a nova ordem das aulas.')
+      // parte das aulas pode ter sido salva: volta para o que está no servidor
+      const atuais = await getAulasPorMateria(materiaId!).catch(() => null)
+      setAulas(atuais ? atuais.aulas.filter((aula) => aula.topico_id === topicoId) : anterior)
     }
   }
 
@@ -280,12 +272,6 @@ export function AdminModuloDetalhe() {
           />
           <AdminStatCard icon={<TargetIcon />} iconColor="purple" label="Ordem" value={topico ? `${topico.ordem}º` : '—'} />
           <AdminStatCard icon={<BookIcon />} iconColor="gold" label="Total de aulas" value={aulas.length} sublabel="Aulas cadastradas" />
-          <AdminStatCard
-            icon={<CalendarIcon />}
-            iconColor="blue"
-            label="Última atualização"
-            value={topico ? formatarData(topico.atualizado_em) : '—'}
-          />
         </div>
 
         <UnderlineTabs options={TABS} value={tab} onChange={setTab} />
@@ -427,7 +413,7 @@ export function AdminModuloDetalhe() {
       {aulaParaExcluir && (
         <ConfirmDialog
           title="Excluir aula"
-          description={`Tem certeza que deseja excluir "${aulaParaExcluir.titulo}"? Os conteúdos (vídeos e textos) desta aula também serão removidos.`}
+          description={`Tem certeza que deseja excluir "${aulaParaExcluir.titulo}"? Os conteúdos desta aula e o progresso dos alunos nela também serão removidos.`}
           confirmando={excluindo}
           onConfirm={handleExcluirAula}
           onClose={() => setAulaParaExcluir(null)}

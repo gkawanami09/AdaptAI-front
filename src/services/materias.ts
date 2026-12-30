@@ -8,7 +8,6 @@ import type { PostMateriasResponse } from "../types/materias"
 import type { PatchMateriaParams } from "../types/materias"
 import type { PatchMateriaResponse } from "../types/materias"
 import type { DeleteMateriaResponse } from "../types/materias"
-import type { Materia } from "../types/materias"
 
 const API_MATERIAS_PREFIX = "/admin/materias"
 
@@ -33,15 +32,10 @@ export function getMaterias(params: GetMateriasParams = {}): Promise<GetMaterias
 }
 
 export function getMateriaPorId(id: string): Promise<GetMateriaResponse> {
-    return requestAuthJson<{ sucesso: boolean; matéria: Materia }>(`${API_MATERIAS_PREFIX}/${id}`, {
+    return requestAuthJson<GetMateriaResponse>(`${API_MATERIAS_PREFIX}/${id}`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json"
-        }
-    }).then((response) => {
-        return {
-            sucesso: response.sucesso,
-            materia: response.matéria
         }
     })
 }

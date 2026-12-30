@@ -100,12 +100,12 @@ export function AdminNovoModulo() {
           // não existe GET por tópico individual — busca a lista da matéria e filtra pelo id
           const respostaTopicos = await getTopicosPorMateria({ materia_id: materiaId! })
           if (cancelado) return
-          const topico = respostaTopicos.topicos.find((item) => item.topico_id === topicoId)
+          const topico = respostaTopicos.topicos.find((item) => item.id === topicoId)
           if (!topico) {
             setErro('Não foi possível encontrar esse módulo.')
             return
           }
-          setNome(topico.nome ?? '')
+          setNome(topico.nome)
           setDescricao(topico.descricao ?? '')
           setOrdem(String(topico.ordem))
           setStatus(topico.ativo ? 'ativo' : 'rascunho')
@@ -179,7 +179,7 @@ export function AdminNovoModulo() {
       navigate(`/admin/materias/${materiaId}`)
     } catch (err) {
       console.error(err)
-      setErro('Não foi possível salvar o módulo.')
+      setErro(err instanceof Error ? err.message : 'Não foi possível salvar o módulo.')
     } finally {
       setSalvando(false)
     }

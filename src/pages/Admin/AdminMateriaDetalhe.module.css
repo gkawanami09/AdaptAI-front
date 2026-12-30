@@ -116,11 +116,6 @@
   border-bottom: none;
 }
 
-.mutedCell {
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
 .moduloRow {
   cursor: pointer;
   transition: background-color 0.15s ease;

@@ -39,18 +39,6 @@ const TABS = [
 
 const ICONE_TOPICO_PADRAO = '📘'
 
-function formatarData(iso: string) {
-  const data = new Date(iso)
-  if (Number.isNaN(data.getTime())) return '—'
-  return data.toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).replace(',', ' ·')
-}
-
 export function AdminMateriaDetalhe() {
   const navigate = useNavigate()
   const [tab, setTab] = useState('modulos')
@@ -96,8 +84,7 @@ export function AdminMateriaDetalhe() {
         setTopicos(response.topicos)
       } catch (err) {
         console.error(err)
-        // o backend responde 404 quando a matéria ainda não tem tópicos cadastrados
-        if (!cancelado) setTopicos([])
+        if (!cancelado) setErroTopicos('Não foi possível carregar os módulos dessa matéria.')
       } finally {
         if (!cancelado) setCarregandoTopicos(false)
       }
@@ -122,12 +109,12 @@ export function AdminMateriaDetalhe() {
   }
 
   function handleEditarModulo(topico: Topico) {
-    navigate(`/admin/materias/${id}/modulos/${topico.topico_id}`)
+    navigate(`/admin/materias/${id}/modulos/${topico.id}`)
   }
 
   const topicosFiltrados = topicos.filter((topico) => {
     const termo = busca.trim().toLowerCase()
-    return !termo || (topico.nome ?? '').toLowerCase().includes(termo)
+    return !termo || topico.nome.toLowerCase().includes(termo)
   })
 
   return (
@@ -232,17 +219,16 @@ export function AdminMateriaDetalhe() {
                     <th>Módulo</th>
                     <th>Ordem</th>
                     <th>Status</th>
-                    <th>Atualizado em</th>
                     <th>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {topicosFiltrados.map((topico) => {
-                    const nomeExibicao = topico.nome ?? '(sem nome)'
+                    const nomeExibicao = topico.nome
 
                     return (
                       <tr
-                        key={topico.topico_id}
+                        key={topico.id}
                         className={styles.moduloRow}
                         onClick={() => handleEditarModulo(topico)}
                       >
@@ -259,7 +245,6 @@ export function AdminMateriaDetalhe() {
                           />
                           {topico.ativo ? 'Ativo' : 'Rascunho'}
                         </td>
-                        <td className={styles.mutedCell}>{formatarData(topico.atualizado_em)}</td>
                         <td>
                           <div className={styles.rowActions}>
                             <button

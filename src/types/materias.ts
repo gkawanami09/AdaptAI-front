@@ -17,20 +17,18 @@ export type Materia = {
   id: string
   nome: string
   area: MateriaArea
-  icone: string
-  cor: string
+  icone: string | null
+  cor: string | null
   ordem: number
   ativo: boolean
-  // ainda não confirmados no contrato do backend — ver BACKEND_ADMIN_REQUIREMENTS.md
-  slug?: string
-  descricao?: string | null
+  slug: string
+  descricao: string | null
 }
 
 export type GetMateriasResponse = {
     sucesso: boolean
     pagina: number
     limite: number
-    quantidade_pagina: number
     total_registros: number
     total_paginas: number
     materias: Materias[]
