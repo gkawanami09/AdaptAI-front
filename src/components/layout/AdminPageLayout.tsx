@@ -13,7 +13,7 @@ export function AdminPageLayout({ children }: AdminPageLayoutProps) {
 
   return (
     <div className={styles.wrapper}>
-      <AdminTopBar perfil={perfil} streak={8} hasNotifications />
+      <AdminTopBar perfil={perfil} />
       <main className={styles.content}>{children}</main>
     </div>
   )

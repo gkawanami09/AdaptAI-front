@@ -144,7 +144,7 @@ function GaranteAdmin() {
   const perfil = useOutletContext<UserProfile | null>()
   const isAdmin = perfil?.nivelAcesso === 'admin'
 
-  return isAdmin ? <Outlet /> : <Navigate to="/dashboard" replace />
+  return isAdmin ? <Outlet context={perfil} /> : <Navigate to="/dashboard" replace />
 }
 
 function App() {

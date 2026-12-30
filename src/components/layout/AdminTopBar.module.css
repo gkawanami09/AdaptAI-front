@@ -100,17 +100,6 @@
   color: var(--primary);
 }
 
-.notificationDot {
-  position: absolute;
-  top: 6px;
-  right: 7px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ef4444;
-  border: 1.5px solid var(--surface);
-}
-
 .avatar {
   display: inline-flex;
   align-items: center;

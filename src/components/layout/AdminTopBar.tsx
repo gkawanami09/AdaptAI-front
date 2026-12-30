@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { BellIcon, BoltIcon, FireIcon, SearchIcon } from '../ui/icons'
+import { BellIcon, BoltIcon, SearchIcon } from '../ui/icons'
 import type { UserProfile } from '../../types/auth'
 import styles from './AdminTopBar.module.css'
 
 type AdminTopBarProps = {
   perfil: UserProfile | null
-  streak?: number
-  hasNotifications?: boolean
 }
 
 function getInitials(nome: string) {
@@ -17,7 +15,7 @@ function getInitials(nome: string) {
   return (initials ?? 'U').toUpperCase()
 }
 
-export function AdminTopBar({ perfil, streak, hasNotifications }: AdminTopBarProps) {
+export function AdminTopBar({ perfil }: AdminTopBarProps) {
   const navigate = useNavigate()
   const [busca, setBusca] = useState('')
 
@@ -44,12 +42,6 @@ export function AdminTopBar({ perfil, streak, hasNotifications }: AdminTopBarPro
       </form>
 
       <div className={styles.actions}>
-        {streak !== undefined && (
-          <span className={styles.pill}>
-            <FireIcon className={styles.pillIcon} />
-            {streak}
-          </span>
-        )}
         {perfil?.xp !== undefined && (
           <span className={`${styles.pill} ${styles['pill--purple']}`}>
             <BoltIcon className={styles.pillIcon} />
@@ -59,7 +51,6 @@ export function AdminTopBar({ perfil, streak, hasNotifications }: AdminTopBarPro
 
         <button type="button" className={styles.iconButton} aria-label="Notificações">
           <BellIcon />
-          {hasNotifications && <span className={styles.notificationDot} />}
         </button>
 
         <span className={styles.avatar}>{getInitials(perfil?.nome ?? 'Usuário')}</span>
