@@ -61,50 +61,10 @@
   transition-delay: 0.05s;
 }
 
-.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 9px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.12);
-  flex-shrink: 0;
-}
 
-.searchIcon {
-  width: 16px;
-  height: 16px;
-  color: rgba(255, 255, 255, 0.85);
-  flex-shrink: 0;
-}
 
-.searchInput {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  background: none;
-  outline: none;
-  color: #fff;
-  font: inherit;
-  font-family: var(--sans);
-  font-size: 13px;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
 
-.searchInput::placeholder {
-  color: rgba(255, 255, 255, 0.6);
-}
 
-.searchInput::-webkit-search-cancel-button {
-  display: none;
-}
-
-.sidebar:hover .searchInput {
-  opacity: 1;
-  transition-delay: 0.05s;
-}
 
 .nav {
   display: flex;

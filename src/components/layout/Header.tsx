@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import {
   BoltIcon,
@@ -11,13 +9,12 @@ import {
   GridIcon,
   HelpCircleIcon,
   LogOutIcon,
-  SearchIcon,
   SettingsIcon,
   ShieldIcon,
   TrendingUpIcon,
   TrophyIcon,
 } from '../ui/icons'
-import { clearStoredAuth, logoutUser } from '../../services/auth'
+import { clearStoredAuth } from '../../services/auth'
 import { removeCookie, TOKEN_COOKIE_NAME } from '../../utils/cookies'
 import type { UserProfile } from '../../types/auth'
 import styles from './Header.module.css'
@@ -48,23 +45,12 @@ function getInitials(nome: string) {
 }
 
 export function Header({ perfil }: HeaderProps) {
-  const [busca, setBusca] = useState('')
   const isAdmin = perfil?.nivelAcesso === 'admin'
 
-  async function handleLogout() {
-    try {
-      await logoutUser()
-    } finally {
-      removeCookie(TOKEN_COOKIE_NAME)
-      clearStoredAuth()
-      window.location.href = '/login'
-    }
-  }
-
-  function handleBuscaSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    // TODO: conectar à busca real (endpoint/índice de conteúdo) quando disponível
-    console.log('buscar', busca)
+  function handleLogout() {
+    removeCookie(TOKEN_COOKIE_NAME)
+    clearStoredAuth()
+    window.location.href = '/login'
   }
 
   return (
@@ -75,18 +61,6 @@ export function Header({ perfil }: HeaderProps) {
         </span>
         <span className={styles.brandName}>AdaptAI</span>
       </Link>
-
-      <form className={styles.search} onSubmit={handleBuscaSubmit} role="search">
-        <SearchIcon className={styles.searchIcon} />
-        <input
-          type="search"
-          className={styles.searchInput}
-          placeholder="Pesquisar..."
-          aria-label="Pesquisar"
-          value={busca}
-          onChange={(event) => setBusca(event.target.value)}
-        />
-      </form>
 
       <nav className={styles.nav}>
         {navItems.map(({ to, label, icon: Icon, badge }) => (

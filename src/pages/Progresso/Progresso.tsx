@@ -40,7 +40,7 @@ export function Progresso() {
 
   return (
     <main className={styles.page}>
-      <TitlePage title="Meu progresso" subtitle="Você evoluiu mais em biologia e português essa semana" />
+      <TitlePage title="Meu progresso" />
 
       {carregando ? (
         <CardDiv>
@@ -56,14 +56,16 @@ export function Progresso() {
       ) : (
         <>
           <div className={styles.summaryRow}>
-            <StatHighlightCard
-              icon={<TargetIcon />}
-              iconColor="green"
-              value={`${dados.resumo.meta_mensal_percentual}%`}
-              label="Meta mensal"
-              align="left"
-              iconShape="square"
-            />
+            {dados.resumo.meta_mensal_percentual !== null && (
+              <StatHighlightCard
+                icon={<TargetIcon />}
+                iconColor="green"
+                value={`${dados.resumo.meta_mensal_percentual}%`}
+                label="Meta mensal"
+                align="left"
+                iconShape="square"
+              />
+            )}
             <StatHighlightCard
               icon={<TrendingUpIcon />}
               iconColor="purple"
@@ -102,16 +104,18 @@ export function Progresso() {
           <div className={styles.chartsRow}>
             <RankingListCard title="Ranking de matérias" items={dados.ranking_materias} />
             <HeatmapCard
-              title="Mapa de calor — Maio/Junho"
+              title="Mapa de calor"
               subtitle="Dias que você estudou"
               weekdayLabels={dados.heatmap.weekday_labels}
               weeks={dados.heatmap.weeks}
             />
           </div>
 
-          <div className={styles.fullRow}>
-            <MonthlyGoalsCard title="Metas mensais — Junho" items={dados.metas_mensais} />
-          </div>
+          {dados.metas_mensais.length > 0 && (
+            <div className={styles.fullRow}>
+              <MonthlyGoalsCard title="Metas mensais" items={dados.metas_mensais} />
+            </div>
+          )}
         </>
       )}
     </main>

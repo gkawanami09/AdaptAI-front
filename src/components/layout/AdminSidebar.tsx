@@ -8,7 +8,6 @@ import {
   ChevronDownIcon,
   ClipboardIcon,
   FileTextIcon,
-  FolderIcon,
   GridIcon,
   HelpCircleIcon,
   LogOutIcon,
@@ -16,7 +15,7 @@ import {
   TrendingUpIcon,
   UsersIcon,
 } from '../ui/icons'
-import { clearStoredAuth, logoutUser } from '../../services/auth'
+import { clearStoredAuth } from '../../services/auth'
 import { removeCookie, TOKEN_COOKIE_NAME } from '../../utils/cookies'
 import type { UserProfile } from '../../types/auth'
 import styles from './AdminSidebar.module.css'
@@ -31,7 +30,6 @@ const topItems = [
 ]
 
 const conteudosItems = [
-  { to: '/admin/areas-conhecimento', label: 'Áreas do Conhecimento', icon: FolderIcon },
   { to: '/admin/materias', label: 'Matérias', icon: BookIcon },
   { to: '/admin/aulas', label: 'Aulas', icon: BookIcon },
 ]
@@ -74,14 +72,10 @@ export function AdminSidebar({ perfil }: AdminSidebarProps) {
     avaliacoesItems.some((item) => location.pathname.startsWith(item.to)),
   )
 
-  async function handleLogout() {
-    try {
-      await logoutUser()
-    } finally {
-      removeCookie(TOKEN_COOKIE_NAME)
-      clearStoredAuth()
-      window.location.href = '/login'
-    }
+  function handleLogout() {
+    removeCookie(TOKEN_COOKIE_NAME)
+    clearStoredAuth()
+    window.location.href = '/login'
   }
 
   return (

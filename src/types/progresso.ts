@@ -1,5 +1,6 @@
 export type ProgressoResumo = {
-    meta_mensal_percentual: number
+    // nulo quando o aluno não tem meta mensal
+    meta_mensal_percentual: number | null
     horas_estudadas: string
     ofensiva_dias: number
     xp_total: number

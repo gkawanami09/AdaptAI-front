@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
@@ -9,8 +9,6 @@ import { confirmEmail, loginUser } from '../../services/auth'
 import { getOnboarding } from '../../services/onboarding'
 import { activateOnboardingFor, setOnboardingActive } from '../../utils/onboarding'
 import styles from './VerificarCodigoPage.module.css'
-
-const RESEND_COOLDOWN_SECONDS = 30
 
 const steps = [
   { label: 'Conta criada', status: 'done' as const },
@@ -34,18 +32,7 @@ export function VerificarCodigoPage() {
 
   const [code, setCode] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS)
   const [errorMessage, setErrorMessage] = useState('')
-
-  useEffect(() => {
-    if (cooldown === 0) return
-
-    const timer = setInterval(() => {
-      setCooldown((value) => Math.max(value - 1, 0))
-    }, 1000)
-
-    return () => clearInterval(timer)
-  }, [cooldown])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -85,11 +72,6 @@ export function VerificarCodigoPage() {
     }
   }
 
-  function handleResend() {
-    if (cooldown > 0) return
-    setCooldown(RESEND_COOLDOWN_SECONDS)
-  }
-
   return (
     <AuthLayout
       title="Verifique seu e-mail"
@@ -124,13 +106,6 @@ export function VerificarCodigoPage() {
           {isSubmitting ? 'Verificando...' : 'Verificar codigo'}
         </Button>
       </form>
-
-      <p className={styles.resendHint}>
-        Nao recebeu o codigo?{' '}
-        <button type="button" className={styles.resendButton} onClick={handleResend} disabled={cooldown > 0}>
-          {cooldown > 0 ? `Reenviar em ${cooldown}s` : 'Reenviar codigo'}
-        </button>
-      </p>
 
       <p className={styles.backHint}>
         <Link to="/login">Voltar para o login</Link>

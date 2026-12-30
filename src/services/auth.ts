@@ -155,19 +155,6 @@ export function clearStoredAuth(): void {
   localStorage.removeItem(AUTH_REFRESH_TOKEN_STORAGE_KEY)
 }
 
-export async function logoutUser(): Promise<void> {
-  if (isMockAuthEnabled()) return
-
-  try {
-    await requestAuthJson('/auth/logout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-    })
-  } catch (error) {
-    console.error('Não foi possível invalidar a sessão no servidor.', error)
-  }
-}
-
 export async function solicitarRecuperacaoSenha(email: string): Promise<void> {
   await requestJson('/auth/esqueci-senha', {
     method: 'POST',
