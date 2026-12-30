@@ -10,6 +10,7 @@ import type { ProgressBarColor } from '../../components/ui/ProgressBar'
 import { ArrowLeftIcon, TargetIcon, ClockIcon, CheckCircleIcon, EyeIcon, RefreshIcon } from '../../components/ui/icons'
 import styles from './SimuladoResultado.module.css'
 
+import { getMateriaAreaLabel, type MateriaArea } from '../../constants/materias'
 import { getResultadoTentativa, postIniciarTentativa } from '../../services/simulados'
 import type { GetResultadoTentativaResponse } from '../../types/simulados'
 
@@ -67,7 +68,7 @@ export function SimuladoResultado() {
 
   const desempenho: SubjectProgressDatum[] =
     dados?.desempenho_materias.map((item, index) => ({
-      label: item.materia,
+      label: getMateriaAreaLabel(item.materia as MateriaArea),
       value: Math.round(item.percentual_acerto),
       color: CORES_PROGRESSO[index % CORES_PROGRESSO.length],
     })) ?? []
