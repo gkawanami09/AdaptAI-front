@@ -6,13 +6,13 @@ export type GetRelatoriosParams = {
 
 export type RelatoriosKpis = {
     total_usuarios: number
-    total_usuarios_variacao_pct: number
+    total_usuarios_variacao_pct: number | null
     questoes_respondidas: number
-    questoes_respondidas_variacao_pct: number
+    questoes_respondidas_variacao_pct: number | null
     listas_concluidas: number
-    listas_concluidas_variacao_pct: number
+    listas_concluidas_variacao_pct: number | null
     taxa_media_acerto_pct: number
-    taxa_media_acerto_variacao_pct: number
+    taxa_media_acerto_variacao_pct: number | null
 }
 
 export type RelatoriosSeriePonto = {
@@ -40,7 +40,7 @@ export type RelatoriosTipoProva = {
 
 export type RelatoriosAtividade = {
     id: string
-    tipo: 'prova_criada' | 'lista_publicada' | 'questao_editada' | 'lista_concluida' | 'questao_criada'
+    tipo: 'lista_publicada'
     titulo: string
     descricao: string
     criado_em: string
@@ -52,8 +52,9 @@ export type RelatoriosRankingConteudo = {
     aula_id: string
     aula: string
     total_questoes: number
-    taxa_acerto_pct: number
-    tempo_medio_seg: number
+    // nulos enquanto ninguém respondeu as questões da aula
+    taxa_acerto_pct: number | null
+    tempo_medio_seg: number | null
     total_acessos: number
 }
 

@@ -45,9 +45,11 @@ export function RankingConteudosTable({ itens, paginaOffset }: RankingConteudosT
               <td className={styles.aula}>{item.aula}</td>
               <td>{item.total_questoes.toLocaleString('pt-BR')}</td>
               <td>
-                <Badge color={getTaxaColor(item.taxa_acerto_pct)}>{item.taxa_acerto_pct.toFixed(0)}%</Badge>
+                {item.taxa_acerto_pct === null ? '—' : (
+                  <Badge color={getTaxaColor(item.taxa_acerto_pct)}>{item.taxa_acerto_pct.toFixed(0)}%</Badge>
+                )}
               </td>
-              <td>{formatarTempo(item.tempo_medio_seg)}</td>
+              <td>{item.tempo_medio_seg === null ? '—' : formatarTempo(item.tempo_medio_seg)}</td>
               <td>{item.total_acessos.toLocaleString('pt-BR')}</td>
             </tr>
           ))}

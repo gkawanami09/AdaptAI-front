@@ -34,10 +34,6 @@
   color: #f59e0b;
 }
 
-.detalhe {
-  color: var(--text-muted);
-}
-
 .footer {
   display: flex;
   justify-content: flex-end;

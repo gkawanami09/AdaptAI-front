@@ -8,7 +8,6 @@ export type AlertItem = {
   icon: ReactNode
   severidade: 'alta' | 'media'
   descricao: string
-  detalhe?: string
   link: string
 }
 
@@ -29,7 +28,6 @@ export function AlertsSection({ title, items, linkLabel, onLinkClick }: AlertsSe
           <a key={item.id} href={item.link} className={styles.item}>
             <span className={`${styles.icon} ${styles[`icon--${item.severidade}`]}`}>{item.icon}</span>
             {item.descricao}
-            {item.detalhe && <span className={styles.detalhe}>{item.detalhe}</span>}
           </a>
         ))}
       </div>

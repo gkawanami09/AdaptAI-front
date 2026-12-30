@@ -13,25 +13,21 @@ import { ActivityFeed } from '../../components/cards/ActivityFeed'
 import { RankingBarList } from '../../components/cards/RankingBarList'
 import { QuickActions } from '../../components/cards/QuickActions'
 import { AlertsSection } from '../../components/cards/AlertsSection'
-import type { CardIconColor } from '../../components/cards/CardIcon'
 import {
-  AlertCircleIcon,
   BookIcon,
   ClipboardIcon,
   ClockIcon,
   FileTextIcon,
   FireIcon,
   FlagIcon,
-  PencilIcon,
   PlayIcon,
   PlusIcon,
-  UserIcon,
   UsersIcon,
 } from '../../components/ui/icons'
 import styles from './AdminDashboard.module.css'
 
 import { getDashboard } from '../../services/dashboard'
-import type { DashboardPeriodo, GetDashboardResponse } from '../../types/dashboard'
+import type { DashboardAlerta, DashboardPeriodo, GetDashboardResponse } from '../../types/dashboard'
 
 const PERIODO_LABEL: Record<DashboardPeriodo, string> = {
   '7d': 'Últimos 7 dias',
@@ -42,20 +38,9 @@ const PERIODO_LABEL: Record<DashboardPeriodo, string> = {
 
 const CONTEUDO_COLORS: Array<'purple' | 'blue' | 'green' | 'gold' | 'teal'> = ['purple', 'blue', 'green', 'gold', 'teal']
 
-const ATIVIDADE_ICON: Record<string, { icon: React.ReactNode; color: CardIconColor }> = {
-  materia_criada: { icon: <BookIcon />, color: 'purple' },
-  questao_editada: { icon: <PencilIcon />, color: 'gold' },
-  usuario_suspenso: { icon: <UserIcon />, color: 'red' },
-  prova_criada: { icon: <FileTextIcon />, color: 'blue' },
-  lista_publicada: { icon: <ClipboardIcon />, color: 'green' },
-}
-
-const ALERTA_ICON: Record<string, React.ReactNode> = {
-  storage: <AlertCircleIcon />,
+const ALERTA_ICON: Record<DashboardAlerta['tipo'], React.ReactNode> = {
   provas_sem_questoes: <FireIcon />,
   aulas_sem_conteudo: <FlagIcon />,
-  usuarios_denunciados: <FlagIcon />,
-  integracoes_desconectadas: <AlertCircleIcon />,
 }
 
 function formatarQuando(criadoEm: string) {
@@ -71,9 +56,9 @@ function formatarQuando(criadoEm: string) {
   return `${data.toLocaleDateString('pt-BR')}, ${horario}`
 }
 
-function formatarVariacao(valor: number, sufixo = '') {
-  const seta = valor >= 0 ? '↑' : '↓'
-  return `${seta} ${Math.abs(valor).toFixed(1)}${sufixo} vs mês anterior`
+function formatarVariacao(valor: number | null) {
+  if (valor === null) return undefined
+  return `${valor >= 0 ? '↑' : '↓'} ${Math.abs(valor).toFixed(1)}% vs período anterior`
 }
 
 export function AdminDashboard() {
@@ -159,28 +144,27 @@ export function AdminDashboard() {
                 iconColor="purple"
                 label="Usuários"
                 value={dados.kpis.total_usuarios.toLocaleString('pt-BR')}
-                sublabel={formatarVariacao(dados.kpis.total_usuarios_variacao_pct, '%')}
+                sublabel={formatarVariacao(dados.kpis.total_usuarios_variacao_pct)}
               />
               <AdminStatCard
                 icon={<BookIcon />}
                 iconColor="green"
                 label="Questões respondidas"
                 value={dados.kpis.questoes_respondidas.toLocaleString('pt-BR')}
-                sublabel={formatarVariacao(dados.kpis.questoes_respondidas_variacao_pct, '%')}
+                sublabel={formatarVariacao(dados.kpis.questoes_respondidas_variacao_pct)}
               />
               <AdminStatCard
                 icon={<FileTextIcon />}
                 iconColor="gold"
                 label="Provas realizadas"
                 value={dados.kpis.provas_realizadas.toLocaleString('pt-BR')}
-                sublabel={formatarVariacao(dados.kpis.provas_realizadas_variacao_pct, '%')}
+                sublabel={formatarVariacao(dados.kpis.provas_realizadas_variacao_pct)}
               />
               <AdminStatCard
                 icon={<FireIcon />}
                 iconColor="purple"
                 label="Ofensiva média"
                 value={`${dados.kpis.ofensiva_media_dias} dias`}
-                sublabel={formatarVariacao(dados.kpis.ofensiva_media_variacao_dias, ' dia')}
               />
             </div>
 
@@ -201,7 +185,6 @@ export function AdminDashboard() {
               <TodayActivityCard
                 title="Atividade de hoje"
                 items={[
-                  { id: 'online', icon: <UserIcon />, label: 'Usuários online', value: dados.atividade_hoje.usuarios_online.toLocaleString('pt-BR') },
                   { id: 'questoes', icon: <ClipboardIcon />, label: 'Questões respondidas', value: dados.atividade_hoje.questoes_respondidas.toLocaleString('pt-BR') },
                   { id: 'cadastros', icon: <UsersIcon />, label: 'Novos cadastros', value: dados.atividade_hoje.novos_cadastros.toLocaleString('pt-BR') },
                   { id: 'provas', icon: <PlayIcon />, label: 'Provas iniciadas', value: dados.atividade_hoje.provas_iniciadas.toLocaleString('pt-BR') },
@@ -220,8 +203,8 @@ export function AdminDashboard() {
                 title="Últimas atividades"
                 items={dados.atividades_recentes.map((atividade) => ({
                   id: atividade.id,
-                  icon: ATIVIDADE_ICON[atividade.tipo]?.icon ?? <FileTextIcon />,
-                  iconColor: ATIVIDADE_ICON[atividade.tipo]?.color ?? 'purple',
+                  icon: <ClipboardIcon />,
+                  iconColor: 'green',
                   title: atividade.titulo,
                   description: atividade.descricao,
                   quando: formatarQuando(atividade.criado_em),
@@ -259,10 +242,9 @@ export function AdminDashboard() {
               title="Alertas importantes"
               items={dados.alertas.map((alerta) => ({
                 id: alerta.id,
-                icon: ALERTA_ICON[alerta.tipo] ?? <AlertCircleIcon />,
+                icon: ALERTA_ICON[alerta.tipo],
                 severidade: alerta.severidade,
                 descricao: alerta.descricao,
-                detalhe: alerta.detalhe,
                 link: alerta.link,
               }))}
               linkLabel="Ver todos os alertas"

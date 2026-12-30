@@ -18,16 +18,12 @@ import { DonutChart } from '../../components/charts/DonutChart'
 import type { DonutChartSliceColor } from '../../components/charts/DonutChart'
 import {
   BookIcon,
-  CheckCircleIcon,
   ClipboardIcon,
   DownloadIcon,
   FileTextIcon,
-  PencilIcon,
-  StarIcon,
   TargetIcon,
   UsersIcon,
 } from '../../components/ui/icons'
-import type { CardIconColor } from '../../components/cards/CardIcon'
 import styles from './AdminRelatorios.module.css'
 
 import { exportarRelatorio, getRankingConteudos, getRelatorios } from '../../services/relatorios'
@@ -56,12 +52,9 @@ const DIFICULDADE_COLOR: Record<string, DonutChartSliceColor> = {
 
 const MATERIA_COLORS: DonutChartSliceColor[] = ['purple', 'blue', 'green', 'gold', 'teal']
 
-const ATIVIDADE_ICON: Record<string, { icon: React.ReactNode; color: CardIconColor }> = {
-  prova_criada: { icon: <FileTextIcon />, color: 'blue' },
-  lista_publicada: { icon: <ClipboardIcon />, color: 'purple' },
-  questao_editada: { icon: <PencilIcon />, color: 'gold' },
-  lista_concluida: { icon: <CheckCircleIcon />, color: 'green' },
-  questao_criada: { icon: <StarIcon />, color: 'red' },
+function formatarVariacao(valor: number | null, unidade = '%') {
+  if (valor === null) return undefined
+  return `${valor >= 0 ? '↑' : '↓'} ${Math.abs(valor).toFixed(1)}${unidade} em relação ao período anterior`
 }
 
 function formatarQuando(criadoEm: string) {
@@ -192,28 +185,28 @@ export function AdminRelatorios() {
                 iconColor="purple"
                 label="Total de Usuários"
                 value={dados.kpis.total_usuarios.toLocaleString('pt-BR')}
-                sublabel={`↑ ${dados.kpis.total_usuarios_variacao_pct.toFixed(1)}% em relação ao período anterior`}
+                sublabel={formatarVariacao(dados.kpis.total_usuarios_variacao_pct)}
               />
               <AdminStatCard
                 icon={<FileTextIcon />}
                 iconColor="blue"
                 label="Questões Respondidas"
                 value={dados.kpis.questoes_respondidas.toLocaleString('pt-BR')}
-                sublabel={`↑ ${dados.kpis.questoes_respondidas_variacao_pct.toFixed(1)}% em relação ao período anterior`}
+                sublabel={formatarVariacao(dados.kpis.questoes_respondidas_variacao_pct)}
               />
               <AdminStatCard
                 icon={<ClipboardIcon />}
                 iconColor="green"
                 label="Listas Concluídas"
                 value={dados.kpis.listas_concluidas.toLocaleString('pt-BR')}
-                sublabel={`↑ ${dados.kpis.listas_concluidas_variacao_pct.toFixed(1)}% em relação ao período anterior`}
+                sublabel={formatarVariacao(dados.kpis.listas_concluidas_variacao_pct)}
               />
               <AdminStatCard
                 icon={<TargetIcon />}
                 iconColor="gold"
                 label="Taxa Média de Acerto"
                 value={`${dados.kpis.taxa_media_acerto_pct.toFixed(0)}%`}
-                sublabel={`↑ ${dados.kpis.taxa_media_acerto_variacao_pct.toFixed(1)}% em relação ao período anterior`}
+                sublabel={formatarVariacao(dados.kpis.taxa_media_acerto_variacao_pct, ' p.p.')}
               />
             </div>
 
@@ -226,9 +219,9 @@ export function AdminRelatorios() {
 
               <DonutChart
                 title="Distribuição por Dificuldade"
-                centerLabel="Total"
-                centerValue={dados.questoes_por_dia
-                  .reduce((soma, ponto) => soma + ponto.total, 0)
+                centerLabel="Questões"
+                centerValue={dados.distribuicao_dificuldade
+                  .reduce((soma, item) => soma + item.total, 0)
                   .toLocaleString('pt-BR')}
                 slices={dados.distribuicao_dificuldade.map((item) => ({
                   label: DIFICULDADE_LABEL[item.dificuldade] ?? item.dificuldade,
@@ -267,8 +260,8 @@ export function AdminRelatorios() {
                 title="Atividade Recente"
                 items={dados.atividades_recentes.map((atividade) => ({
                   id: atividade.id,
-                  icon: ATIVIDADE_ICON[atividade.tipo]?.icon ?? <FileTextIcon />,
-                  iconColor: ATIVIDADE_ICON[atividade.tipo]?.color ?? 'purple',
+                  icon: <ClipboardIcon />,
+                  iconColor: 'purple',
                   title: atividade.titulo,
                   description: atividade.descricao,
                   quando: formatarQuando(atividade.criado_em),
