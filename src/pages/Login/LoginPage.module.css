@@ -68,30 +68,3 @@
 .signupHint a:hover {
   text-decoration: underline;
 }
-
-.adaStats {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--sans);
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.adaStatsItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.adaStatsItem svg {
-  width: 16px;
-  height: 16px;
-}
-
-.adaStatsDivider {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-}

@@ -4,7 +4,7 @@ import styles from './HomePage.module.css'
 const resources = [
   { icon: '⌘', title: 'Plano de estudos personalizado', text: 'A IA analisa seu perfil e cria um cronograma adaptado ao seu tempo e objetivos.' },
   { icon: 'ϟ', title: 'Chatbot para tirar dúvidas', text: 'Explique qualquer conteúdo, peça exemplos e tire dúvidas como se tivesse um professor ao seu lado.' },
-  { icon: '▣', title: 'Questões e simulados', text: 'Banco com milhares de questões do ENEM, simulados completos e análise de desempenho.' },
+  { icon: '▣', title: 'Questões e simulados', text: 'Banco de questões, simulados e análise de desempenho.' },
   { icon: '◔', title: 'Progresso e ofensiva diária', text: 'Gamificação que te mantém motivado: XP, ofensivas, conquistas e ranking.' },
 ]
 

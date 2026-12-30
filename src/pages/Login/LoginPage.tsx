@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { TextField } from '../../components/ui/TextField'
 import { Button } from '../../components/ui/Button'
 import { AuthLayout } from '../../components/auth/AuthLayout'
-import { ArrowRightIcon, BoltIcon, EyeIcon, EyeOffIcon, FireIcon } from '../../components/ui/icons'
+import { ArrowRightIcon, EyeIcon, EyeOffIcon } from '../../components/ui/icons'
 import { loginUser } from '../../services/auth'
 import { getOnboarding } from '../../services/onboarding'
 import { activateOnboardingFor, setOnboardingActive } from '../../utils/onboarding'
@@ -52,17 +52,6 @@ export function LoginPage() {
       subtitle="Continue sua jornada de estudos."
       bubbleTitle="Ola! Sou a Ada"
       bubbleText="Sua tutora de IA. Estou aqui para te ajudar a conquistar sua vaga na universidade!"
-      showcaseExtra={
-        <div className={styles.adaStats}>
-          <span className={styles.adaStatsItem}>
-            <FireIcon /> 8 dias de ofensiva
-          </span>
-          <span className={styles.adaStatsDivider} />
-          <span className={styles.adaStatsItem}>
-            <BoltIcon /> 1.240 XP
-          </span>
-        </div>
-      }
     >
       <form className={styles.loginForm} onSubmit={handleSubmit} noValidate>
         <TextField
