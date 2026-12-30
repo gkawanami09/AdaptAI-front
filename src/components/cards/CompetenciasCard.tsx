@@ -1,14 +1,12 @@
 import { CardDiv } from './CardDiv'
 import { CardHeading } from './CardHeading'
+import { corDaCompetencia } from '../../constants/redacao'
 import styles from './CompetenciasCard.module.css'
 
-export type CompetenciaColor = 'blue' | 'teal' | 'purple' | 'gold' | 'red'
-
 export type CompetenciaItem = {
-  number: number
-  title: string
-  description: string
-  color: CompetenciaColor
+  numero: number
+  titulo: string
+  descricao: string
 }
 
 type CompetenciasCardProps = {
@@ -23,12 +21,12 @@ export function CompetenciasCard({ title, items }: CompetenciasCardProps) {
 
       <div className={styles.list}>
         {items.map((item) => (
-          <div className={styles.row} key={item.number}>
-            <span className={`${styles.badge} ${styles[`badge--${item.color}`]}`}>{item.number}</span>
+          <div className={styles.row} key={item.numero}>
+            <span className={`${styles.badge} ${styles[`badge--${corDaCompetencia(item.numero)}`]}`}>{item.numero}</span>
 
             <div className={styles.info}>
-              <span className={styles.itemTitle}>{item.title}</span>
-              <span className={styles.itemDescription}>{item.description}</span>
+              <span className={styles.itemTitle}>{item.titulo}</span>
+              <span className={styles.itemDescription}>{item.descricao}</span>
             </div>
           </div>
         ))}

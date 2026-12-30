@@ -137,19 +137,3 @@ export type GetRevisaoTentativaResponse = {
     id: string
     questoes: SimuladoRevisaoQuestao[]
 }
-
-export type HistoricoTentativaItem = {
-    id: string
-    simulado_slug: string
-    simulado_nome: string
-    status: TentativaSimuladoStatus
-    data: string
-    total_questoes: number
-    acertos: number
-    percentual_acerto: number
-    tempo_gasto_segundos: number
-}
-
-export type GetHistoricoTentativasResponse = {
-    tentativas: HistoricoTentativaItem[]
-}

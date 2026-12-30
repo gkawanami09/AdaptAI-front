@@ -209,7 +209,11 @@ export function Questoes() {
     }
   }
 
-  function handleAbrirQuestaoRespondida(listaId: string, listaSlug: string | null, questaoId: string) {
+  function handleAbrirQuestaoRespondida(listaId: string | null, listaSlug: string | null, questaoId: string) {
+    if (!listaSlug && !listaId) {
+      setToast({ type: 'error', message: 'A lista desta questão foi excluída.' })
+      return
+    }
     navigate(`/questoes/${listaSlug ?? listaId}?questao=${questaoId}`)
   }
 

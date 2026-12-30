@@ -1,12 +1,9 @@
+import type { CompetenciaItem } from '../components/cards/CompetenciasCard'
 import type { CardIconColor } from '../components/cards/CardIcon'
 
 export type RedacaoCorrecaoStatus = 'pendente' | 'processando' | 'concluida' | 'erro'
 
-export type RedacaoCompetenciaNota = {
-    number: number
-    title: string
-    description: string
-    color: CardIconColor
+export type RedacaoCompetenciaNota = CompetenciaItem & {
     nota: number
     notaMaxima: number
 }

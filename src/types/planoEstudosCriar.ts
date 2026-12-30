@@ -30,35 +30,3 @@ export type PostCriarPlanoEstudosResponse = {
     status: PlanoEstudosGeradoStatus
     mensagem?: string
 }
-
-export type PlanoEstudosGeradoSessao = {
-    materia: string
-    duracao_minutos: number
-    tipo: string
-}
-
-export type PlanoEstudosGeradoDia = {
-    dia: DiaSemana
-    data: string
-    sessoes: PlanoEstudosGeradoSessao[]
-}
-
-export type PlanoEstudosGeradoSemana = {
-    numero: number
-    dias: PlanoEstudosGeradoDia[]
-}
-
-export type PlanoEstudosGerado = {
-    periodo: {
-        inicio: string
-        fim: string
-    }
-    semanas: PlanoEstudosGeradoSemana[]
-}
-
-export type GetPlanoEstudosGeradoResponse = {
-    id: string
-    status: PlanoEstudosGeradoStatus
-    mensagem?: string
-    plano?: PlanoEstudosGerado
-}

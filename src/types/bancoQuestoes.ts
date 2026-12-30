@@ -32,7 +32,8 @@ export type BancoQuestoesRespondidaStatus = 'corretas' | 'erradas'
 
 export type BancoQuestoesRespondida = {
     id: string
-    lista_id: string
+    // nulos quando a lista já foi excluída
+    lista_id: string | null
     lista_slug: string | null
     lista_titulo: string
     subject: string
@@ -124,7 +125,7 @@ export type PostRefazerListaResponse = {
 
 export type BancoQuestoesExecucaoResumo = {
     id: string
-    lista_id: string
+    lista_id: string | null
     lista_titulo: string
     status: BancoQuestoesListaStatus
     questoes_totais: number

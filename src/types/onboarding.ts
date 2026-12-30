@@ -1,4 +1,4 @@
-import type { DiaSemana, PlanoEstudosGeradoStatus } from './planoEstudosCriar'
+import type { DiaSemana } from './planoEstudosCriar'
 
 export type OnboardingObjective = 'enem' | 'fuvest' | 'unicamp' | 'vestibulares'
 
@@ -22,9 +22,9 @@ export type OnboardingConcluirInput = {
 }
 
 export type OnboardingPreferencias = {
-  tipo_prova_id: string
-  objetivo_principal: string
-  minutos_estudo_dia: number
+  tipo_prova_id: string | null
+  objetivo_principal: string | null
+  minutos_estudo_dia: number | null
   onboarding_concluido_em: string | null
 }
 
@@ -38,13 +38,10 @@ export type OnboardingMateriaDificuldade = {
 
 export type OnboardingPlano = {
   id: string
-  tipo_prova_id: string
   titulo: string
-  data_inicio: string
+  data_inicio: string | null
   data_fim: string | null
-  status: string
-  criado_por: string
-  status_geracao: PlanoEstudosGeradoStatus
+  status: 'gerando' | 'ativo' | 'replanejando' | 'concluido' | 'arquivado' | 'erro'
   mensagem_erro: string | null
 }
 

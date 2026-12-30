@@ -4,6 +4,7 @@ import { TitlePage } from '../../components/ui/TitlePage'
 import { Button } from '../../components/ui/Button'
 import { CardDiv } from '../../components/cards/CardDiv'
 import { TemaRedacaoCard } from '../../components/cards/TemaRedacaoCard'
+import { corDaTag } from '../../constants/redacao'
 import styles from './RedacaoTemas.module.css'
 
 import { getRedacaoTemas } from '../../services/redacaoTemas'
@@ -61,7 +62,7 @@ export function RedacaoTemas() {
             <TemaRedacaoCard
               key={tema.id}
               tag={tema.tag}
-              tagColor={tema.tag_cor}
+              tagColor={corDaTag(tema.tag)}
               title={tema.titulo}
               description={tema.descricao}
               onClick={() => navigate(`/redacao/${tema.slug}`)}

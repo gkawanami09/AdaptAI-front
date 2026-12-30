@@ -1,7 +1,6 @@
 import { requestAuthJson } from "./api"
 
 import type {
-    GetHistoricoTentativasResponse,
     GetResultadoTentativaResponse,
     GetRevisaoTentativaResponse,
     GetSimuladosResponse,
@@ -76,15 +75,6 @@ export function getResultadoTentativa(tentativaId: string): Promise<GetResultado
 
 export function getRevisaoTentativa(tentativaId: string): Promise<GetRevisaoTentativaResponse> {
     return requestAuthJson<GetRevisaoTentativaResponse>(`${API_SIMULADOS_PREFIX}/tentativas/${tentativaId}/revisao`, {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json"
-        }
-    })
-}
-
-export function getHistoricoTentativas(): Promise<GetHistoricoTentativasResponse> {
-    return requestAuthJson<GetHistoricoTentativasResponse>(`${API_SIMULADOS_PREFIX}/tentativas`, {
         method: "GET",
         headers: {
             "Content-Type": "application/json"

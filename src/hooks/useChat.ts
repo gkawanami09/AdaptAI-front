@@ -90,22 +90,9 @@ export function useChat() {
         ultimaMensagemFalhaRef.current = null
 
         try {
-            // TODO: quando o streaming (SSE) estiver disponível, substituir por
-            // streamChatResposta e atualizar a mensagem da Ada token por token.
-            const resposta = await enviarChatMensagem(idConversa, { mensagem: textoLimpo })
+            const resposta = await enviarChatMensagem(idConversa, textoLimpo)
 
-            setMensagens((atual) => [
-                ...atual,
-                {
-                    id: resposta.assistant.id,
-                    sender: 'ada',
-                    texto: resposta.assistant.texto,
-                    timestamp: resposta.assistant.timestamp,
-                    sugestoes: resposta.sugestoes,
-                    tokens: resposta.tokensUsados,
-                    modelo: resposta.modelo
-                }
-            ])
+            setMensagens((atual) => [...atual, resposta.assistant])
         } catch (err) {
             console.error(err)
             setErro(true)

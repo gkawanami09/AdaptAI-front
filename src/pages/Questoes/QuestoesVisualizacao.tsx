@@ -54,7 +54,7 @@ export function QuestoesVisualizacao() {
     try {
       const resposta = await getListaQuestoes(slug)
       setDados(resposta)
-      const indiceAlvo = questaoAlvo ? resposta.questoes.findIndex((item) => item.id === questaoAlvo) : -1
+      const indiceAlvo = resposta.questoes.findIndex((item) => (questaoAlvo ? item.id === questaoAlvo : !item.respondida))
       setCurrentIndex(indiceAlvo >= 0 ? indiceAlvo : 0)
     } catch (err) {
       console.error(err)
@@ -83,7 +83,7 @@ export function QuestoesVisualizacao() {
   const flagged = dados?.questoes.map(() => false) ?? []
 
   function handleSelecionarOpcao(index: number) {
-    if (!dados || !questao) return
+    if (!dados || !questao || questao.respondida) return
     setDados({
       ...dados,
       questoes: dados.questoes.map((item, i) => (i === currentIndex ? { ...item, opcaoSelecionada: index } : item)),
@@ -286,10 +286,10 @@ export function QuestoesVisualizacao() {
         <Button
           fullWidth={false}
           className={styles.answerButton}
-          disabled={questao.opcaoSelecionada === null || enviandoResposta || finalizando}
+          disabled={questao.respondida || questao.opcaoSelecionada === null || enviandoResposta || finalizando}
           onClick={handleResponder}
         >
-          {enviandoResposta ? 'Enviando...' : 'Responder'}
+          {enviandoResposta ? 'Enviando...' : questao.respondida ? 'Respondida' : 'Responder'}
         </Button>
         <Button variant="outline" icon={<LightbulbIcon />} iconPosition="left" fullWidth={false} onClick={handlePedirDica}>
           Pedir dica

@@ -203,7 +203,7 @@ export function OnboardingPage() {
       if (!response.sucesso) throw new Error('Não foi possível criar seu plano de estudos.')
 
       const plano = response.onboarding.plano
-      if (!plano || plano.status_geracao === 'erro') {
+      if (!plano || plano.status === 'erro') {
         throw new Error(plano?.mensagem_erro ?? 'Não foi possível gerar seu plano de estudos.')
       }
 

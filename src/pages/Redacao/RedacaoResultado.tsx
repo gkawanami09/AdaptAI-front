@@ -7,6 +7,7 @@ import { ScoreHeaderCard } from '../../components/cards/ScoreHeaderCard'
 import { InsightCard } from '../../components/cards/InsightCard'
 import { CompetenciaScoreCard } from '../../components/cards/CompetenciaScoreCard'
 import { RepertorioSugeridoCard } from '../../components/cards/RepertorioSugeridoCard'
+import { corDaCompetencia } from '../../constants/redacao'
 import styles from './RedacaoResultado.module.css'
 
 import { useRedacaoCorrecao } from '../../hooks/useRedacaoCorrecao'
@@ -109,13 +110,13 @@ export function RedacaoResultado() {
           <div className={styles.gridCompetencias}>
             {dados.competencias.map((competencia) => (
               <CompetenciaScoreCard
-                key={competencia.number}
-                number={competencia.number}
-                title={competencia.title}
-                description={competencia.description}
+                key={competencia.numero}
+                number={competencia.numero}
+                title={competencia.titulo}
+                description={competencia.descricao}
                 nota={competencia.nota}
                 notaMaxima={competencia.notaMaxima}
-                color={competencia.color}
+                color={corDaCompetencia(competencia.numero)}
               />
             ))}
           </div>

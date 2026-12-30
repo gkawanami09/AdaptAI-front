@@ -8,7 +8,6 @@ import type {
 } from "../types/planoEstudos"
 import type {
     GetPlanoEstudosOpcoesResponse,
-    GetPlanoEstudosGeradoResponse,
     PostCriarPlanoEstudosParams,
     PostCriarPlanoEstudosResponse,
 } from "../types/planoEstudosCriar"
@@ -63,15 +62,5 @@ export function postCriarPlanoEstudos(params: PostCriarPlanoEstudosParams): Prom
             "Content-Type": "application/json"
         },
         body: JSON.stringify(params)
-    })
-}
-
-// preparado para consulta assíncrona do plano gerado pela IA no backend
-export function getPlanoEstudosGerado(id: string): Promise<GetPlanoEstudosGeradoResponse> {
-    return requestAuthJson<GetPlanoEstudosGeradoResponse>(`${API_PLANO_ESTUDOS_PREFIX}/${id}`, {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json"
-        }
     })
 }

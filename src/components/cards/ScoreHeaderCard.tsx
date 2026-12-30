@@ -21,9 +21,9 @@ export function ScoreHeaderCard({ notaTotal, notaMaxima, competencias, statusLab
 
           <div className={styles.competencias}>
             {competencias.map((competencia) => (
-              <div className={styles.competenciaTile} key={competencia.number}>
+              <div className={styles.competenciaTile} key={competencia.numero}>
                 <span className={styles.competenciaNota}>{competencia.nota}</span>
-                <span className={styles.competenciaLabel}>C{competencia.number}</span>
+                <span className={styles.competenciaLabel}>C{competencia.numero}</span>
               </div>
             ))}
           </div>

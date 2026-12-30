@@ -8,6 +8,7 @@ import { WritingCard } from '../../components/cards/WritingCard'
 import { CompetenciasCard } from '../../components/cards/CompetenciasCard'
 import { RepertorioCard } from '../../components/cards/RepertorioCard'
 import { DicaCard } from '../../components/cards/DicaCard'
+import { corDaTag } from '../../constants/redacao'
 import styles from './Redacao.module.css'
 
 import { getRedacaoTema } from '../../services/redacaoTemas'
@@ -115,7 +116,7 @@ export function Redacao() {
             </div>
           )}
 
-          <ThemeCard tag={tema.tag} tagColor={tema.tag_cor} title={tema.titulo} description={tema.descricao} />
+          <ThemeCard tag={tema.tag} tagColor={corDaTag(tema.tag)} title={tema.titulo} description={tema.descricao} />
 
           <div className={styles.writing}>
             <WritingCard value={texto} onChange={setTexto} minWords={100} onSubmit={handleEnviar} />
@@ -124,8 +125,8 @@ export function Redacao() {
         </div>
 
         <div className={styles.sideColumn}>
-          <CompetenciasCard title="5 Competências ENEM" items={tema.competencias} />
-          <RepertorioCard title="Banco de repertórios" items={tema.repertorios} />
+          {tema.competencias.length > 0 && <CompetenciasCard title="Competências avaliadas" items={tema.competencias} />}
+          {tema.repertorios.length > 0 && <RepertorioCard title="Banco de repertórios" items={tema.repertorios} />}
           {tema.dica_ada && <DicaCard title="Dica da Ada" message={tema.dica_ada} />}
         </div>
       </div>
