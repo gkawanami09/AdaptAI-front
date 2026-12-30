@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../ui/Button'
 import { Badge } from '../ui/Badge'
-import type { BadgeColor } from '../ui/Badge'
 import { CardDiv } from './CardDiv'
 import { UnderlineTabs } from '../ui/UnderlineTabs'
 import { UserAvatar } from './UserAvatar'
@@ -28,24 +27,12 @@ import {
   getUsuarioPorId, getOfensivaHistorico, getConquistas, getHistorico, getMedidas, getTimeline,
   patchUsuario, suspenderUsuario, banirUsuario, reativarUsuario, resetarSenha, resetarOfensiva,
 } from '../../services/usuarios'
+import { CARGO_BADGE_COLOR, CARGO_LABEL } from '../../constants/usuarios'
+import { formatarDataHora } from '../../utils/datas'
 import type {
   UsuarioDetalhe, UsuarioCargo, OfensivaHistoricoPonto, Conquista, HistoricoItem,
   MedidaAdministrativa, TimelineEvento,
 } from '../../types/usuarios'
-
-const CARGO_LABEL: Record<UsuarioCargo, string> = {
-  aluno: 'Aluno',
-  moderador: 'Moderador',
-  editor: 'Editor',
-  administrador: 'Administrador',
-}
-
-const CARGO_BADGE_COLOR: Record<UsuarioCargo, BadgeColor> = {
-  aluno: 'gray',
-  moderador: 'purple',
-  editor: 'gold',
-  administrador: 'blue',
-}
 
 const TABS = [
   { value: 'visao-geral', label: 'Visão Geral' },
@@ -274,17 +261,17 @@ export function UserDetailPanel({ usuarioId, editarAoAbrir, onVoltar, onUsuarioA
           <div className={styles.metaRow}>
             <ClipboardIcon />
             <span className={styles.metaLabel}>ID do usuário</span>
-            <span className={styles.metaValue}>{usuario.id_publico}</span>
+            <span className={styles.metaValue}>{usuario.id}</span>
           </div>
           <div className={styles.metaRow}>
             <CalendarIcon />
             <span className={styles.metaLabel}>Data de cadastro</span>
-            <span className={styles.metaValue}>{usuario.criado_em}</span>
+            <span className={styles.metaValue}>{formatarDataHora(usuario.criado_em)}</span>
           </div>
           <div className={styles.metaRow}>
             <ClockIcon />
             <span className={styles.metaLabel}>Último acesso</span>
-            <span className={styles.metaValue}>{usuario.ultimo_acesso ?? '—'}</span>
+            <span className={styles.metaValue}>{formatarDataHora(usuario.ultimo_acesso)}</span>
           </div>
           <div className={styles.metaRow}>
             <CheckCircleIcon />
@@ -311,19 +298,18 @@ export function UserDetailPanel({ usuarioId, editarAoAbrir, onVoltar, onUsuarioA
       </CardDiv>
 
       <div className={styles.statsGrid}>
-        {usuario.nivel !== undefined && <StatTile icon={<TrendingUpIcon />} iconColor="purple" label="Nível" value={usuario.nivel} />}
-        <StatTile icon={<FireIcon />} iconColor="gold" label="Ofensiva atual" value={`${usuario.ofensiva_atual ?? 0} dias`} />
-        <StatTile icon={<TrophyIcon />} iconColor="purple" label="Maior ofensiva" value={`${usuario.maior_ofensiva ?? 0} dias`} />
-        <StatTile icon={<BoltIcon />} iconColor="gold" label="XP" value={(usuario.xp ?? 0).toLocaleString('pt-BR')} />
-        <StatTile icon={<CheckSquareIcon />} iconColor="blue" label="Questões respondidas" value={(usuario.questoes_respondidas ?? 0).toLocaleString('pt-BR')} />
-        <StatTile icon={<TargetIcon />} iconColor="green" label="Taxa de acerto" value={`${usuario.taxa_acerto ?? 0}%`} />
-        <StatTile icon={<ClockIcon />} iconColor="blue" label="Tempo de estudo" value={`${Math.floor((usuario.tempo_estudo_min ?? 0) / 60)}h ${(usuario.tempo_estudo_min ?? 0) % 60}m`} />
-        <StatTile icon={<ClipboardIcon />} iconColor="purple" label="Listas concluídas" value={usuario.listas_concluidas ?? 0} />
-        <StatTile icon={<FileTextIcon />} iconColor="blue" label="Provas realizadas" value={usuario.provas_realizadas ?? 0} />
-        <StatTile icon={<TrophyIcon />} iconColor="red" label="Ranking geral" value={`#${usuario.ranking_geral ?? 0}`} />
+        <StatTile icon={<TrendingUpIcon />} iconColor="purple" label="Nível" value={usuario.nivel} />
+        <StatTile icon={<FireIcon />} iconColor="gold" label="Ofensiva atual" value={`${usuario.ofensiva_atual} dias`} />
+        <StatTile icon={<TrophyIcon />} iconColor="purple" label="Maior ofensiva" value={`${usuario.maior_ofensiva} dias`} />
+        <StatTile icon={<BoltIcon />} iconColor="gold" label="XP" value={usuario.xp.toLocaleString('pt-BR')} />
+        <StatTile icon={<CheckSquareIcon />} iconColor="blue" label="Questões respondidas" value={usuario.questoes_respondidas.toLocaleString('pt-BR')} />
+        <StatTile icon={<TargetIcon />} iconColor="green" label="Taxa de acerto" value={`${usuario.taxa_acerto}%`} />
+        <StatTile icon={<ClockIcon />} iconColor="blue" label="Tempo de estudo" value={`${Math.floor(usuario.tempo_estudo_min / 60)}h ${usuario.tempo_estudo_min % 60}m`} />
+        <StatTile icon={<ClipboardIcon />} iconColor="purple" label="Listas concluídas" value={usuario.listas_concluidas} />
+        <StatTile icon={<FileTextIcon />} iconColor="blue" label="Provas realizadas" value={usuario.provas_realizadas} />
       </div>
 
-      <AreaLineChart title="Ofensiva nos últimos 90 dias" data={ofensivaHistorico.map((ponto) => ({ label: ponto.data, value: ponto.ofensiva }))} valueSuffix=" dias" />
+      <AreaLineChart title="Ofensiva nos últimos 90 dias" data={ofensivaHistorico.map((ponto) => ({ label: ponto.data.split('-').reverse().slice(0, 2).join('/'), value: ponto.ofensiva }))} valueSuffix=" dias" />
 
       <div className={styles.tabsWrapper}>
         <UnderlineTabs options={TABS} value={aba} onChange={setAba} />
@@ -341,9 +327,10 @@ export function UserDetailPanel({ usuarioId, editarAoAbrir, onVoltar, onUsuarioA
                 <AchievementCard
                   key={conquista.id}
                   icon={conquista.icone}
-                  title={conquista.nome}
-                  description={`Conquistado em ${conquista.conquistada_em}`}
-                  rarity="raro"
+                  title={conquista.titulo}
+                  description={`Conquistado em ${formatarDataHora(conquista.desbloqueado_em)}`}
+                  rarity={conquista.raridade}
+                  xp={conquista.xp_recompensa}
                 />
               ))}
             </div>
@@ -396,7 +383,7 @@ export function UserDetailPanel({ usuarioId, editarAoAbrir, onVoltar, onUsuarioA
       <CardDiv>
         <p className={styles.quickActionsTitle}>Ações rápidas</p>
         <div className={styles.quickActions}>
-          {usuario.status === 'ativo' ? (
+          {usuario.status !== 'suspenso' && usuario.status !== 'banido' ? (
             <>
               <button type="button" className={`${styles.quickActionButton} ${styles['quickActionButton--red']}`} onClick={() => setSuspendendo(true)}>
                 <AlertCircleIcon /> Suspender usuário

@@ -24,16 +24,14 @@ import { UsersIcon, UserIcon, FireIcon, AlertCircleIcon, SearchIcon, PlusIcon } 
 import styles from './AdminUsuariosLista.module.css'
 
 import { getUsuarios, postUsuario, suspenderUsuario, banirUsuario, reativarUsuario, resetarSenha, resetarOfensiva } from '../../services/usuarios'
+import { CARGO_LABEL, CARGOS } from '../../constants/usuarios'
 import type { UsuarioResumo, UsuarioCargo, UsuarioStatus } from '../../types/usuarios'
 
 const ITENS_POR_PAGINA = 8
 
 const CARGO_FILTERS: { value: UsuarioCargo | 'todos'; label: string }[] = [
   { value: 'todos', label: 'Todos os cargos' },
-  { value: 'aluno', label: 'Aluno' },
-  { value: 'moderador', label: 'Moderador' },
-  { value: 'editor', label: 'Editor' },
-  { value: 'administrador', label: 'Administrador' },
+  ...CARGOS.map((value) => ({ value, label: CARGO_LABEL[value] })),
 ]
 
 const STATUS_FILTERS: { value: UsuarioStatus | 'todos'; label: string }[] = [
@@ -41,6 +39,7 @@ const STATUS_FILTERS: { value: UsuarioStatus | 'todos'; label: string }[] = [
   { value: 'ativo', label: 'Ativo' },
   { value: 'suspenso', label: 'Suspenso' },
   { value: 'banido', label: 'Banido' },
+  { value: 'pendente', label: 'E-mail pendente' },
 ]
 
 export function AdminUsuariosLista() {
@@ -84,7 +83,7 @@ export function AdminUsuariosLista() {
         busca: busca.trim() || undefined,
         cargo: cargo === 'todos' ? undefined : cargo,
         status: status === 'todos' ? undefined : status,
-        ordenar: ordenacao as 'nome-az' | 'nome-za' | 'recentes' | 'xp-desc' | 'ofensiva-desc',
+        ordenar: ordenacao as 'nome-az' | 'nome-za' | 'recentes' | 'xp-desc',
         pagina,
         limite: ITENS_POR_PAGINA,
       })
@@ -192,11 +191,13 @@ export function AdminUsuariosLista() {
     const ativos = usuarios.filter((usuario) => usuario.status === 'ativo').length
     const suspensos = usuarios.filter((usuario) => usuario.status === 'suspenso').length
     const banidos = usuarios.filter((usuario) => usuario.status === 'banido').length
+    const pendentes = usuarios.filter((usuario) => usuario.status === 'pendente').length
 
     return [
       { label: 'Ativos', value: ativos, percentual: (ativos / totalListado) * 100, color: 'teal' },
       { label: 'Suspensos', value: suspensos, percentual: (suspensos / totalListado) * 100, color: 'gold' },
       { label: 'Banidos', value: banidos, percentual: (banidos / totalListado) * 100, color: 'red' },
+      { label: 'E-mail pendente', value: pendentes, percentual: (pendentes / totalListado) * 100, color: 'blue' },
     ]
   })()
 
@@ -241,7 +242,7 @@ export function AdminUsuariosLista() {
             <SearchIcon className={styles.searchIcon} />
             <input
               type="search"
-              placeholder="Buscar usuário por nome ou email..."
+              placeholder="Buscar usuário por nome..."
               aria-label="Buscar usuário"
               value={busca}
               onChange={(event) => {
@@ -293,7 +294,6 @@ export function AdminUsuariosLista() {
                 <option value="nome-za">Nome (Z-A)</option>
                 <option value="recentes">Mais recentes</option>
                 <option value="xp-desc">Maior XP</option>
-                <option value="ofensiva-desc">Maior ofensiva</option>
               </SelectField>
             </div>
           </div>

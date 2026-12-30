@@ -1,34 +1,30 @@
 import { Badge } from '../ui/Badge'
 import type { BadgeColor } from '../ui/Badge'
-import type { MedidaAdministrativa, MedidaTipo, MedidaStatus } from '../../types/usuarios'
+import type { MedidaAdministrativa, MedidaTipo } from '../../types/usuarios'
+import { formatarDataHora } from '../../utils/datas'
 import styles from './AdminMeasureTable.module.css'
 
 const TIPO_LABEL: Record<MedidaTipo, string> = {
-  advertencia: 'Advertência',
   suspensao: 'Suspensão',
   banimento: 'Banimento',
+  reativacao: 'Reativação',
+  reset_ofensiva: 'Ofensiva zerada',
 }
 
 const TIPO_COLOR: Record<MedidaTipo, BadgeColor> = {
-  advertencia: 'gold',
-  suspensao: 'red',
+  suspensao: 'gold',
   banimento: 'red',
-}
-
-const STATUS_LABEL: Record<MedidaStatus, string> = {
-  ativa: 'Ativa',
-  expirada: 'Expirada',
-  revogada: 'Revogada',
-}
-
-const STATUS_COLOR: Record<MedidaStatus, BadgeColor> = {
-  ativa: 'red',
-  expirada: 'gray',
-  revogada: 'teal',
+  reativacao: 'teal',
+  reset_ofensiva: 'gray',
 }
 
 type AdminMeasureTableProps = {
   medidas: MedidaAdministrativa[]
+}
+
+function getTipoLabel({ tipo, duracao_dias }: MedidaAdministrativa) {
+  if (!duracao_dias) return TIPO_LABEL[tipo]
+  return `${TIPO_LABEL[tipo]} · ${duracao_dias} ${duracao_dias === 1 ? 'dia' : 'dias'}`
 }
 
 export function AdminMeasureTable({ medidas }: AdminMeasureTableProps) {
@@ -48,14 +44,12 @@ export function AdminMeasureTable({ medidas }: AdminMeasureTableProps) {
           {medidas.map((medida) => (
             <tr key={medida.id}>
               <td>
-                <Badge color={TIPO_COLOR[medida.tipo]}>{TIPO_LABEL[medida.tipo]}</Badge>
+                <Badge color={TIPO_COLOR[medida.tipo]}>{getTipoLabel(medida)}</Badge>
               </td>
-              <td>{medida.motivo}</td>
-              <td>{medida.administrador}</td>
-              <td>{medida.data}</td>
-              <td>
-                <Badge color={STATUS_COLOR[medida.status]}>{STATUS_LABEL[medida.status]}</Badge>
-              </td>
+              <td>{medida.motivo ?? '—'}</td>
+              <td>{medida.administrador ?? '—'}</td>
+              <td>{formatarDataHora(medida.criado_em)}</td>
+              <td>{medida.em_vigor ? <Badge color="red">Em vigor</Badge> : '—'}</td>
             </tr>
           ))}
         </tbody>

@@ -1,4 +1,5 @@
 import type { TimelineEvento } from '../../types/usuarios'
+import { formatarDataHora } from '../../utils/datas'
 import styles from './UserTimelineList.module.css'
 
 type UserTimelineListProps = {
@@ -17,7 +18,7 @@ export function UserTimelineList({ eventos }: UserTimelineListProps) {
           <div className={styles.info}>
             <span className={styles.titulo}>{evento.titulo}</span>
             <span className={styles.descricao}>{evento.descricao}</span>
-            <span className={styles.data}>{evento.data}</span>
+            <span className={styles.data}>{formatarDataHora(evento.data)}</span>
           </div>
         </div>
       ))}

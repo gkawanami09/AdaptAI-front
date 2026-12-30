@@ -5,12 +5,14 @@ const STATUS_LABEL: Record<UsuarioStatus, string> = {
   ativo: 'Ativo',
   suspenso: 'Suspenso',
   banido: 'Banido',
+  pendente: 'E-mail pendente',
 }
 
-const STATUS_COLOR: Record<UsuarioStatus, 'teal' | 'gold' | 'red'> = {
+const STATUS_COLOR: Record<UsuarioStatus, 'teal' | 'gold' | 'red' | 'gray'> = {
   ativo: 'teal',
   suspenso: 'gold',
   banido: 'red',
+  pendente: 'gray',
 }
 
 type UserStatusBadgeProps = {

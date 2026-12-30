@@ -59,7 +59,7 @@ export function UserActions({ usuario, onVisualizar, onEditar, onSuspender, onBa
 
       {aberto && (
         <div className={styles.menu} role="menu">
-          {usuario.status === 'ativo' ? (
+          {usuario.status !== 'suspenso' && usuario.status !== 'banido' ? (
             <>
               <button type="button" className={styles.item} onClick={() => handleAcao(onSuspender)}>
                 <AlertCircleIcon /> Suspender usuário

@@ -1,25 +1,12 @@
 import { Badge } from '../ui/Badge'
-import type { BadgeColor } from '../ui/Badge'
 import { UserStatusBadge } from './UserStatusBadge'
 import { UserAvatar } from './UserAvatar'
 import { UserActions } from './UserActions'
 import { FireIcon } from '../ui/icons'
-import type { UsuarioResumo, UsuarioCargo } from '../../types/usuarios'
+import { CARGO_BADGE_COLOR, CARGO_LABEL } from '../../constants/usuarios'
+import { formatarDataHora } from '../../utils/datas'
+import type { UsuarioResumo } from '../../types/usuarios'
 import styles from './UsersTable.module.css'
-
-const CARGO_LABEL: Record<UsuarioCargo, string> = {
-  aluno: 'Aluno',
-  moderador: 'Moderador',
-  editor: 'Editor',
-  administrador: 'Administrador',
-}
-
-const CARGO_BADGE_COLOR: Record<UsuarioCargo, BadgeColor> = {
-  aluno: 'gray',
-  moderador: 'purple',
-  editor: 'gold',
-  administrador: 'blue',
-}
 
 type UsersTableProps = {
   usuarios: UsuarioResumo[]
@@ -68,14 +55,14 @@ export function UsersTable({ usuarios, onVisualizar, onEditar, onSuspender, onBa
               <td>
                 <UserStatusBadge status={usuario.status} />
               </td>
-              <td>{usuario.nivel !== undefined ? usuario.nivel : '—'}</td>
+              <td>{usuario.nivel}</td>
               <td>
                 <span className={styles.streakCell}>
-                  <FireIcon /> {usuario.ofensiva_atual ?? 0} dias
+                  <FireIcon /> {usuario.ofensiva_atual} dias
                 </span>
               </td>
-              <td>{(usuario.xp ?? 0).toLocaleString('pt-BR')} XP</td>
-              <td>{usuario.ultimo_acesso ?? '—'}</td>
+              <td>{usuario.xp.toLocaleString('pt-BR')} XP</td>
+              <td>{formatarDataHora(usuario.ultimo_acesso)}</td>
               <td>
                 <div className={styles.actionsCell}>
                   <UserActions

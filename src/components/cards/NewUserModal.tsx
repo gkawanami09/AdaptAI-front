@@ -3,15 +3,9 @@ import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
 import { TextField } from '../ui/TextField'
 import { SelectField } from '../ui/SelectField'
+import { CARGO_LABEL } from '../../constants/usuarios'
 import type { UsuarioCargo } from '../../types/usuarios'
 import styles from './SuspensionModal.module.css'
-
-const CARGO_LABEL: Record<UsuarioCargo, string> = {
-  aluno: 'Aluno',
-  moderador: 'Moderador',
-  editor: 'Editor',
-  administrador: 'Administrador',
-}
 
 type NewUserModalProps = {
   criando?: boolean
